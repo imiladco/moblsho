@@ -11,7 +11,7 @@ class Moblshoo_Coverage extends Moblshoo_Widget {
 
 	/** Region id => label position in the 760x525 map. */
 	const SPOTS = array(
-		'nw' => array( 170, 126 ), 'n' => array( 378, 124 ), 'ne' => array( 586, 103 ),
+		'nw' => array( 164, 124 ), 'n' => array( 378, 124 ), 'ne' => array( 586, 103 ),
 		'e'  => array( 182, 262 ), 'c' => array( 372, 262 ), 'w' => array( 572, 262 ),
 		'sw' => array( 208, 383 ), 's' => array( 372, 411 ), 'se' => array( 530, 383 ),
 	);
@@ -28,9 +28,9 @@ class Moblshoo_Coverage extends Moblshoo_Widget {
 			array( 'nw', 'شمال غربی', 'شمال غرب تهران', 'yes', "پونک\nشهر زیبا\nشهرک غرب\nمرزداران\nجنت آباد" ),
 			array( 'n', 'شمال', 'شمال تهران', 'yes', "تجریش\nنیاوران\nولنجک\nزعفرانیه\nالهیه" ),
 			array( 'ne', 'شمال شرقی', 'شمال شرق تهران', 'yes', "پاسداران\nلویزان\nحکیمیه\nاقدسیه" ),
-			array( 'e', 'غرب', 'غرب تهران', 'yes', "اکباتان\nتهرانسر\nآپادانا" ),
+			array( 'e', 'شرق', 'شرق تهران', 'yes', "تهرانپارس\nنارمک\nپیروزی" ),
 			array( 'c', 'مرکز تهران', 'مرکز تهران', 'yes', "انقلاب\nولیعصر\nیوسف آباد\nامیرآباد" ),
-			array( 'w', 'شرق', 'شرق تهران', '', '' ),
+			array( 'w', 'غرب', 'غرب تهران', '', '' ),
 			array( 'sw', 'جنوب غربی', 'جنوب غرب تهران', '', '' ),
 			array( 's', 'جنوب', 'جنوب تهران', 'yes', "نازی آباد\nجوادیه" ),
 			array( 'se', 'جنوب شرقی', 'جنوب شرق تهران', 'yes', "افسریه\nمسعودیه" ),
@@ -88,17 +88,26 @@ class Moblshoo_Coverage extends Moblshoo_Widget {
 					<li class="is-no"><?php echo esc_html( $s['legend_no'] ); ?></li>
 				</ul>
 				<svg viewBox="0 0 760 525" role="group" aria-label="نقشه مناطق تهران">
-					<defs><pattern id="<?php echo esc_attr( $pattern ); ?>" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1.6" height="9" class="ms-map__hatch"/></pattern></defs>
+					<defs><?php foreach ( array( '' => '', '-off' => ' is-off' ) as $suffix => $class ) : ?><pattern id="<?php echo esc_attr( $pattern . $suffix ); ?>" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(41)"><rect width="1.3" height="9" class="ms-map__hatch<?php echo esc_attr( $class ); ?>"/></pattern><?php endforeach; ?></defs>
 					<?php foreach ( $data as $key => $row ) : list( $x, $y ) = self::SPOTS[ $key ]; ?>
 						<g class="ms-map__region<?php echo 'yes' === $row['covered'] ? '' : ' is-off'; ?><?php echo $key === $current ? ' is-active' : ''; ?>" tabindex="0" role="button" aria-pressed="<?php echo $key === $current ? 'true' : 'false'; ?>"
 							data-key="<?php echo esc_attr( $key ); ?>" data-x="<?php echo (int) $x; ?>" data-y="<?php echo (int) $y; ?>" data-name="<?php echo esc_attr( $row['full'] ); ?>" data-covered="<?php echo 'yes' === $row['covered'] ? '1' : '0'; ?>" data-hoods="<?php echo esc_attr( wp_json_encode( $hoods( $row['hoods'] ) ) ); ?>">
 							<path class="ms-map__shape" d="<?php echo esc_attr( $paths[ $key ] ); ?>"/>
-							<path class="ms-map__stripes" d="<?php echo esc_attr( $paths[ $key ] ); ?>" fill="url(#<?php echo esc_attr( $pattern ); ?>)"/>
 							<text class="ms-map__label" x="<?php echo (int) $x; ?>" y="<?php echo (int) $y + 14; ?>" text-anchor="middle"><?php echo esc_html( $row['label'] ); ?></text>
 						</g>
 					<?php endforeach; ?>
+					<g class="ms-map__lift">
+						<?php foreach ( $data as $key => $row ) : ?>
+							<path class="ms-map__stripes<?php echo $key === $current ? ' is-active' : ''; ?>" data-for="<?php echo esc_attr( $key ); ?>" d="<?php echo esc_attr( $paths[ $key ] ); ?>" fill="url(#<?php echo esc_attr( $pattern . ( 'yes' === $row['covered'] ? '' : '-off' ) ); ?>)"/>
+						<?php endforeach; ?>
+					</g>
 					<?php list( $x, $y ) = self::SPOTS[ $current ]; ?>
-					<image class="ms-map__pin" href="<?php echo esc_url( self::img_url( 'map-pin' ) ); ?>" width="34" height="34" x="-17" y="-40" style="transform: translate(<?php echo (int) $x; ?>px, <?php echo (int) $y; ?>px)"/>
+					<g class="ms-map__tag" style="transform: translate(<?php echo (int) $x; ?>px, <?php echo (int) $y + 9; ?>px)">
+						<rect x="-51" y="-21" width="102" height="42"/>
+						<ellipse cx="0" cy="-12" rx="12" ry="3"/>
+						<image href="<?php echo esc_url( self::img_url( 'map-pin' ) ); ?>" width="43" height="43" x="-21.5" y="-55"/>
+						<text class="ms-map__label<?php echo $on ? '' : ' is-off'; ?>" y="5" text-anchor="middle"><?php echo esc_html( $item['label'] ); ?></text>
+					</g>
 				</svg>
 			</div>
 			<aside class="ms-panel" aria-live="polite">

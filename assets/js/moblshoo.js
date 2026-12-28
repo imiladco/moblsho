@@ -88,6 +88,8 @@
 				index = ( i + count ) % count;
 				slides.forEach( function ( s, n ) { s.classList.toggle( 'is-active', n === index ); } );
 				pages();
+				el.querySelector( '[data-step="-1"]' ).disabled = 0 === index;
+				el.querySelector( '[data-step="1"]' ).disabled = count - 1 === index;
 			};
 			var stop = function () { clearInterval( timer ); };
 			var play = function () {
@@ -113,7 +115,8 @@
 		},
 
 		'.ms-coverage': function ( el ) {
-			var regions = all( el, '.ms-map__region' ), pin = el.querySelector( '.ms-map__pin' );
+			var regions = all( el, '.ms-map__region' ), tag = el.querySelector( '.ms-map__tag' ), tagText = tag.querySelector( 'text' );
+			var stripes = all( el, '.ms-map__stripes' );
 			var box = el.querySelector( '.ms-panel__hoods' ), list = box.querySelector( 'ul' );
 			var select = function ( region ) {
 				var d = region.dataset, covered = '1' === d.covered, hoods = JSON.parse( d.hoods || '[]' );
@@ -121,7 +124,10 @@
 					r.classList.toggle( 'is-active', r === region );
 					r.setAttribute( 'aria-pressed', r === region ? 'true' : 'false' );
 				} );
-				pin.style.transform = 'translate(' + d.x + 'px, ' + d.y + 'px)';
+				tag.style.transform = 'translate(' + d.x + 'px, ' + ( +d.y + 9 ) + 'px)';
+				tagText.textContent = region.querySelector( 'text' ).textContent;
+				tagText.classList.toggle( 'is-off', ! covered );
+				stripes.forEach( function ( p ) { p.classList.toggle( 'is-active', p.getAttribute( 'data-for' ) === d.key ); } );
 				el.querySelector( '[data-name]:not(g)' ).textContent = d.name;
 				el.querySelector( '[data-status]' ).textContent = covered ? el.dataset.yes : el.dataset.no;
 				el.querySelector( '.ms-panel__status' ).classList.toggle( 'is-off', ! covered );
