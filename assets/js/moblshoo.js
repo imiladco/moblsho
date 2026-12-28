@@ -400,6 +400,24 @@
 		} );
 	};
 
+	// Neighbourhood tabs: all panels are in the page, one is shown.
+	init[ '.ms-areas' ] = function ( el ) {
+		var tabs = all( el, '[role="tab"]' ), panels = all( el, '[role="tabpanel"]' );
+		var show = function ( index, focus ) {
+			tabs.forEach( function ( tab, i ) { tab.setAttribute( 'aria-selected', i === index ); tab.tabIndex = i === index ? 0 : -1; } );
+			panels.forEach( function ( panel, i ) { panel.hidden = i !== index; } );
+			if ( focus ) { tabs[ index ].focus(); }
+		};
+		tabs.forEach( function ( tab, i ) {
+			tab.addEventListener( 'click', function () { show( i ); } );
+			tab.addEventListener( 'keydown', function ( e ) {
+				var step = { ArrowLeft: 1, ArrowRight: -1 }[ e.key ];
+				if ( step ) { e.preventDefault(); show( ( i + step + tabs.length ) % tabs.length, true ); }
+			} );
+		} );
+		if ( tabs.length ) { show( 0 ); }
+	};
+
 	var boot = function ( root ) {
 		Object.keys( init ).forEach( function ( sel ) {
 			all( root, sel ).forEach( function ( el ) {

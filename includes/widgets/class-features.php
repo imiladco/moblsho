@@ -11,10 +11,13 @@ class Moblshoo_Features extends Moblshoo_Widget {
 
 	protected function register_controls() {
 		$this->section( 'content', 'کارت‌ها' );
+		$this->add_control( 'variant', array( 'label' => 'مدل', 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'کادردار (صفحه اصلی)', 'line' => 'خط زیرین', 'tile' => 'کاشی با تصویر', 'steps' => 'مراحل شماره‌دار' ) ) );
 		$r = new Repeater();
 		$this->icon_field( $r, 'icon', 'آیکون', 'shield' );
 		$this->rep_text( $r, 'kicker', 'برچسب' );
 		$this->rep_text( $r, 'title', 'عنوان', Controls_Manager::TEXTAREA );
+		$this->rep_text( $r, 'text', 'توضیح (کاشی و مراحل)', Controls_Manager::TEXTAREA );
+		$r->add_control( 'active', array( 'label' => 'برجسته (خط زیرین)', 'type' => Controls_Manager::SWITCHER ) );
 		$this->repeater_field(
 			'items',
 			'کارت‌ها',
@@ -34,13 +37,21 @@ class Moblshoo_Features extends Moblshoo_Widget {
 
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		echo '<ul class="ms ms-features">';
+		$variant = $s['variant'] ?? '';
+		$list    = 'steps' === $variant ? 'ol' : 'ul';
+		echo '<' . $list . ' class="ms ms-features' . ( $variant ? ' ms-features--' . esc_attr( $variant ) : '' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput
 		foreach ( $s['items'] as $item ) {
-			echo '<li class="ms-feature">';
+			echo '<li class="ms-feature' . ( 'yes' === ( $item['active'] ?? '' ) ? ' is-active' : '' ) . '">';
 			$this->icon( $item, 'icon', 'ms-ico ms-feature__icon' );
-			echo '<span class="ms-feature__kicker">' . esc_html( $item['kicker'] ?? '' ) . '</span>';
-			echo '<h3 class="ms-feature__title">' . esc_html( $item['title'] ?? '' ) . '</h3></li>';
+			if ( ! empty( $item['kicker'] ) ) {
+				echo '<span class="ms-feature__kicker">' . esc_html( $item['kicker'] ) . '</span>';
+			}
+			echo '<h3 class="ms-feature__title">' . esc_html( $item['title'] ?? '' ) . '</h3>';
+			if ( ! empty( $item['text'] ) ) {
+				echo '<p class="ms-feature__text">' . esc_html( $item['text'] ) . '</p>';
+			}
+			echo '</li>';
 		}
-		echo '</ul>';
+		echo '</' . $list . '>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 }

@@ -24,3 +24,7 @@ git archive --prefix=moblshoo-core/ -o moblshoo-core.zip HEAD moblshoo-core.php 
 ## هدر و فوتر کل سایت
 
 فقط با المان‌های خود المنتور (فلکس‌باکس اتمی، تصویر، SVG، پاراگراف و منوی Pro) ساخته شده‌اند و در قالب‌های هدر و فوتر ویرایش می‌شوند. منو از «نمایش ← فهرست‌ها ← هدر مبل شو» می‌آید. سازنده: `content/build-theme-native.py`.
+
+## Inner service page (sofa cleaning)
+
+`content/build-page.py MEDIA.json > page.json` writes the page body (breadcrumb to neighbourhoods) from Elementor containers and the Moblshoo widgets. Shared element helpers live in `content/elements.py`. Widgets added for it: `ms-table` (price table), `ms-areas` (neighbourhood tabs), and the `line`, `tile` and `steps` variants of `ms-features`.
