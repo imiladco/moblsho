@@ -41,7 +41,10 @@ function signature(node) {
 function collect(node, depth, hidden, out, seen) {
   hidden = hidden || node.visible === false;
   var hash = imageHash(node);
-  if (hash && !seen.has(hash)) { seen.add(hash); out.push({ node: node, hash: hash, type: 'image', hidden: hidden }); }
+  // The same file cropped or filtered differently (logo mark / full logo, grey / colour) is a different asset.
+  var use = hash && hash + '|' + Math.round(node.width) + 'x' + Math.round(node.height) +
+    JSON.stringify(node.fills.map(function (f) { return [f.scaleMode, f.imageTransform, f.filters]; }));
+  if (hash && !seen.has(use)) { seen.add(use); out.push({ node: node, hash: hash, type: 'image', hidden: hidden }); }
   if (isIcon(node)) {
     var sign = signature(node);
     if (!seen.has(sign)) { seen.add(sign); out.push({ node: node, type: 'icon', hidden: hidden }); }
