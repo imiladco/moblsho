@@ -974,3 +974,5 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-about{margin-bottom:0}
 }
 .ms-about__years strong{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ms-fx-nav .elementor-nav-menu .menu-item.ms-active>a.elementor-item::before{background-color:#2dca87}
+.ms-about__years strong{margin:0 0 0 12px}
