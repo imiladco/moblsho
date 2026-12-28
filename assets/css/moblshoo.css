@@ -632,3 +632,6 @@ html{scroll-behavior:auto}
 .ms-list__items{display:flex;flex-direction:column;flex-wrap:wrap;margin:0!important;padding:0!important;list-style:none}
 .ms-list__items li{margin:0}
 .ms-list__link{text-decoration:none!important;transition:color .25s}
+.ms-list--line-yes .ms-list__link{position:relative;display:inline-block}
+.ms-list--line-yes a.ms-list__link::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:currentColor;scale:0 1;transition:scale .25s}
+.ms-list--line-yes a.ms-list__link:is(:hover,:focus-visible,[aria-current])::after{scale:1 1}

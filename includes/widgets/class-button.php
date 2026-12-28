@@ -33,6 +33,9 @@ class Moblshoo_Button extends \Elementor\Widget_Base {
 				'options' => array( 'start' => 'قبل از متن', 'end' => 'بعد از متن' ),
 			)
 		);
+		$this->add_control( 'aria_label', array( 'label' => 'نام برای صفحه‌خوان', 'type' => Controls_Manager::TEXT, 'description' => 'برای دکمه‌ی فقط آیکون (متن خالی) لازم است.' ) );
+		$this->add_control( 'css_id', array( 'label' => 'شناسه (ID) برای ردیابی کلیک', 'type' => Controls_Manager::TEXT ) );
+		$this->add_control( 'hover_animation', array( 'label' => 'انیمیشن هاور', 'type' => Controls_Manager::HOVER_ANIMATION ) );
 		$this->end_controls_section();
 
 		$button = '{{WRAPPER}} .ms-button';
@@ -61,12 +64,21 @@ class Moblshoo_Button extends \Elementor\Widget_Base {
 		if ( ! empty( $s['link']['url'] ) ) {
 			$this->add_link_attributes( 'button', $s['link'] );
 		}
+		if ( ! empty( $s['hover_animation'] ) ) {
+			$this->add_render_attribute( 'button', 'class', 'elementor-animation-' . $s['hover_animation'] );
+		}
+		if ( ! empty( $s['css_id'] ) ) {
+			$this->add_render_attribute( 'button', 'id', sanitize_html_class( $s['css_id'] ) );
+		}
+		if ( ! empty( $s['aria_label'] ) ) {
+			$this->add_render_attribute( 'button', 'aria-label', $s['aria_label'] );
+		}
 		echo '<a ' . $this->get_render_attribute_string( 'button' ) . '>';
 		if ( ! empty( $s['icon']['value'] ) ) {
 			echo '<span class="ms-button__icon">';
 			Icons_Manager::render_icon( $s['icon'], array( 'aria-hidden' => 'true' ) );
 			echo '</span>';
 		}
-		echo '<span>' . esc_html( $s['text'] ) . '</span></a>';
+		echo ( '' !== (string) $s['text'] ? '<span>' . esc_html( $s['text'] ) . '</span>' : '' ) . '</a>';
 	}
 }
