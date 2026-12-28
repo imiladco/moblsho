@@ -620,3 +620,9 @@ html{scroll-behavior:auto}
 }
 .ms .ms-footer--dark .ms-footer__soc:hover,.ms-footer--dark .ms-footer__soc:hover{background:#2141bc}
 .ms-header--light .ms-nav__item.is-active:not(:hover)::after{scale:0 1}
+
+/* Button widget */
+.ms-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1.6;text-decoration:none!important;transition:color .25s,background-color .25s,box-shadow .25s}
+.ms-button__icon{display:flex}
+.ms-button__icon svg{width:20px;height:auto;fill:currentColor}
+.ms-button--end .ms-button__icon{order:2}

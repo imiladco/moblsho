@@ -174,9 +174,21 @@ topbar = section([wrap([
 ], {"min_height": 56})], {"background": BLUE}, mobile={}, title="نوار بالا")
 
 
-def action(label, ico, href, **kw):
-    return box([icon(ico, 19, color=INK), text(label, css={"font_size": 16, "font_weight": "800", "color": INK})],
-               dict({"align_items": "center", "gap": 10}, **kw.pop("css", {})), href=href, hover={"color": BLUE}, title=label, **kw)
+def px(n):
+    return {"unit": "px", "size": n}
+
+
+def pad(t, r, b, l):
+    return {"unit": "px", "top": str(t), "right": str(r), "bottom": str(b), "left": str(l), "isLinked": False}
+
+
+def button(label, ico, href, weight="800", color=INK, icon_color=INK, size_=19, **extra):
+    m = media[ico]
+    settings = {"text": label, "link": {"url": href}, "icon": {"library": "svg", "value": {"id": m["id"], "url": m["url"]}},
+                "icon_size": px(size_), "color": color, "icon_color": icon_color, "_element_width": "auto",
+                "typography_typography": "custom", "typography_font_size": px(16), "typography_font_weight": weight}
+    settings.update(extra)
+    return {"id": uid(), "elType": "widget", "widgetType": "ms-button", "elements": [], "isInner": False, "settings": settings}
 
 
 nav = {
@@ -201,9 +213,9 @@ nav = {
 bar = section([wrap([
     image("logo-color", "/", css={"width": 148, "height": "auto"}, mobile={"width": 116}),
     nav,
-    box([action("تماس با ما", "phone", TEL, mobile={"display": "none"}),
+    box([button("تماس با ما", "phone", TEL, color_hover=BLUE, hide_mobile="hidden-mobile"),
          box([], {"width": 1, "height": 16, "background": "#e7e4e7"}, mobile={"display": "none"}),
-         action("سفارش آنلاین", "store", "/#order", mobile={"background": "#f4f6fb", "padding": [8, 12, 8, 12]})],
+         button("سفارش آنلاین", "store", "/#order", color_hover=BLUE, background_mobile="#f4f6fb", padding_mobile=pad(8, 12, 8, 12))],
         {"align_items": "center", "gap": 22}, tablet={"margin": [0, "auto", 0, 0]}, mobile={"gap": 0}, title="دکمه‌ها"),
 ], {"min_height": 148, "gap": 16}, tablet={"min_height": 88}, mobile={"min_height": 72, "gap": 10})], {"background": WHITE}, title="لوگو و منو")
 
@@ -250,9 +262,11 @@ copy = box([
         "typography_line_height_mobile": {"unit": "em", "size": 1.6},
         "_element_width": "initial", "_element_custom_width": {"unit": "px", "size": 350},
         "_element_custom_width_mobile": {"unit": "%", "size": 100}, "align_mobile": "center"}},
-    box([text("تماس با پشتیبانی", css={"font_size": 16, "font_weight": "700", "color": INK}), icon("headset", 21, 23, GREEN)],
-        {"align_items": "center", "gap": 12, "background": WHITE, "padding": [0, 24, 0, 24], "height": 56, "margin": [32, 0, 0, 0]},
-        mobile={"height": 48, "margin": [16, 0, 0, 0]}, href=TEL, title="دکمه پشتیبانی"),
+    button("تماس با پشتیبانی", "headset", TEL, weight="700", icon_color=GREEN, size_=21, icon_side="end", icon_gap=px(12),
+           background="#ffffff", height=px(56), height_mobile=px(48), padding=pad(0, 24, 0, 24),
+           shadow_hover_box_shadow_type="yes",
+           shadow_hover_box_shadow={"horizontal": 0, "vertical": 10, "blur": 24, "spread": 0, "color": "rgba(45,202,135,0.25)"},
+           _margin=pad(29, 0, 0, 0), _margin_mobile=pad(16, 0, 0, 0)),
 ], {"flex_direction": "column", "align_items": "flex-start", "gap": 6, "padding": [40, 64, 40, 0]},
     tablet={"padding": [32, 32, 32, 0]}, mobile={"align_items": "center", "text_align": "center", "padding": [24, 0, 0, 0]}, title="متن بنر")
 
