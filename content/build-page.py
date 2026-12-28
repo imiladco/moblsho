@@ -132,22 +132,23 @@ works = band([
     head("works", "نمونه‌کارهای", C["works_title"], C["works_text"], on_dark=True),
     widget("ms-before-after", dict({"rotate": "yes", "items": items([
         {"name": name, "before": img(before), "after": img(after) if after else {"url": "", "id": ""},
-         **({"half": "yes"} if half else {})} for name, before, after, half in C["works"]])},
+         **({"composite": "yes"} if half == "composite" else {"half": "yes"} if half else {})} for name, before, after, half in C["works"]])},
         **({"plain": "yes"} if C.get("plain_gallery") else {"arrows": "yes"}))),
 ], bg="#0c090c", top=92, bottom=124, gap=53, title="نمونه کارها", css_id="works")
 
 # ---- price table and its note
-price_table = widget("ms-table", {"caption": C["table_caption"], "rows": items([
+price_table = widget("ms-table", {"caption": C["table_caption"], **({"head1": C["table_head"]} if "table_head" in C else {}), "rows": items([
     dict({"name": n, "unit": u, "price": pr}, **({"link": {"url": PHONE_URL}} if pr == "استعلام هزینه" else {})) for n, u, pr in C["rows"]]),
     "_css_classes": "ms-fx-rise"})
 
 
 def fact(label, value, unit=""):
+    share = "%d%%" % (100 // len(C["note_facts"]))
     row = [p(value, 18, DARK, font_weight="800")]
     if unit:
         fx(row[0], "ms-fx-count")
         row.append(p(unit, 14))
-    return col([p(label, 13), box(row, {"gap": 8, "align_items": "center"})], {"align_items": "center", "width": "33%"}, mobile={"width": "100%"})
+    return col([p(label, 13), box(row, {"gap": 8, "align_items": "center"})], {"align_items": "center", "width": share}, mobile={"width": "100%"})
 
 
 def aside(kicker, title_):
