@@ -286,11 +286,20 @@ def title(value):
     return heading(value, "h4", css={"font_size": 18, "font_weight": "800", "color": INK}, mobile={"font_size": 15})
 
 
+def link_list(title_, items, css, **extra):
+    settings = {"title": title_, "items": [{"_id": uid()[:7], "text": t, "link": {"url": u}} for t, u in items],
+                "item_color": css[0], "item_color_hover": css[1], "items_type_typography": "custom",
+                "items_type_font_size": px(16), "items_type_font_size_mobile": px(13),
+                "items_type_line_height": {"unit": "em", "size": 2}}
+    settings.update(extra)
+    return {"id": uid(), "elType": "widget", "widgetType": "ms-list", "elements": [], "isInner": False, "settings": settings}
+
+
 def column(label, items, w):
-    links = [text(t, u, css={"font_size": 16, "color": MUTED, "line_height": 2.0}, mobile={"font_size": 13}, hover={"color": BLUE}) for t, u in items]
-    return box([title(label), box(links, {"flex_direction": "column", "align_items": "flex-start"})],
-               {"flex_direction": "column", "align_items": "flex-start", "gap": 18, "width": w},
-               tablet={"width": "47%"}, mobile={"width": "46%", "gap": 8}, title=label)
+    lst = link_list(label, items, (MUTED, BLUE), title_color=INK, title_type_typography="custom",
+                    title_type_font_size=px(18), title_type_font_size_mobile=px(15), title_type_font_weight="800",
+                    title_gap=px(18), title_gap_mobile=px(8))
+    return box([lst], {"flex_direction": "column", "width": w}, tablet={"width": "47%"}, mobile={"width": "46%"}, title=label)
 
 
 def pair(label, value, href=None):
@@ -321,10 +330,6 @@ def social(label, ico, bg, color):
                mobile={"width": 48, "height": 48}, hover={"background": GREEN}, href="#", title=label)
 
 
-def bottom_link(label, url, last=False):
-    return text(label, url, css={"font_size": 16, "color": WHITE}, mobile={"font_size": 13}, hover={"color": GREEN})
-
-
 brand = wrap([
     box([image("logo-mark", css={"width": 44, "height": "auto"}),
          box([heading("مبل شو", "h3", css={"font_size": 24, "font_weight": "800", "color": WHITE}, mobile={"font_size": 18}),
@@ -340,8 +345,9 @@ brand = wrap([
 legal = wrap([
     box([icon("copyright", 19, color=WHITE), text("تمامی حقوق مادی و معنوی برای این سایت محفوظ می باشد", css={"font_size": 16, "color": WHITE}, mobile={"font_size": 12})],
         ROW, title="حق نشر"),
-    box([bottom_link("وبلاگ", "/blog/"), bottom_link("تماس با ما", "/contact-us/"), bottom_link("درباره ما", "/about-us/")],
-        {"gap": 56}, mobile={"gap": 32}, title="پیوندهای پایین"),
+    link_list("", [("وبلاگ", "/blog/"), ("تماس با ما", "/contact-us/"), ("درباره ما", "/about-us/")], (WHITE, GREEN),
+              direction="row", label="پیوندهای پایین", items_gap=px(56), items_gap_mobile=px(32),
+              items_type_font_size_mobile=px(13), _element_width="auto"),
 ], {"min_height": 110}, mobile={"flex_direction": "column", "justify_content": "center", "gap": 12})
 
 line = box([], {"width": "100%", "max_width": 1320, "height": 1, "background": "#2a262b"})

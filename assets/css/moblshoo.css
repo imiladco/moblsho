@@ -626,3 +626,9 @@ html{scroll-behavior:auto}
 .ms-button__icon{display:flex}
 .ms-button__icon svg{width:20px;height:auto;fill:currentColor}
 .ms-button--end .ms-button__icon{order:2}
+
+/* Link list widget */
+.ms-list__title{margin:0 0 18px;font-size:18px;font-weight:800;line-height:1.6}
+.ms-list__items{display:flex;flex-direction:column;flex-wrap:wrap;margin:0!important;padding:0!important;list-style:none}
+.ms-list__items li{margin:0}
+.ms-list__link{text-decoration:none!important;transition:color .25s}
