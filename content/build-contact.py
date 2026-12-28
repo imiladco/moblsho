@@ -16,7 +16,7 @@ media.update(json.load(open(sys.argv[1])))
 from blocks import *  # noqa: E402,F401,F403
 
 MOBILE = "۰۹۳۶۵۸۴۵۷۴۲"
-ORDER_URL = "/#order"
+ORDER_URL = "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/"
 
 
 def link_to(url, external=False):
@@ -48,10 +48,10 @@ pick = band([
         {"gap": 20, "width": "100%"}, title="عنوان"),
     widget("ms-features", {"variant": "pick", "items": items([
         dict(icon(i), title=t, link=link_to(u), **({"active": "yes"} if a else {})) for i, t, u, a in [
-            ("pick-sofa", "مبل و کاناپه", "/?page_id=5693", True),
-            ("pick-chair", "صندلی", "/?page_id=5693", False),
-            ("pick-rug", "فرش", "/?page_id=8689", False),
-            ("pick-carpet", "موکت", "/?page_id=8705", False)]])}, "ms-fx-rise"),
+            ("pick-sofa", "مبل و کاناپه", ORDER_URL + "?service=sofa", True),
+            ("pick-chair", "صندلی", ORDER_URL + "?service=chair", False),
+            ("pick-rug", "فرش", ORDER_URL + "?service=carpet", False),
+            ("pick-carpet", "موکت", ORDER_URL + "?service=moquette", False)]])}, "ms-fx-rise"),
     widget("ms-button", {"text": "سفارش آنلاین", "link": {"url": ORDER_URL}, "icon": {"library": "", "value": ""}, "color": DARK, "align": "center",
                          "height": px(48), "padding": pad(0, 8, 0, 8), "typography_typography": "custom", "typography_font_size": px(14),
                          "typography_font_weight": "800"}, "ms-fx-more", "ms-center"),

@@ -32,6 +32,7 @@ class Moblshoo_Order extends Moblshoo_Widget {
 		$this->end_controls_section();
 
 		$this->section( 'content', 'زمان‌بندی و اطلاع‌رسانی' );
+		$this->add_control( 'layout', array( 'label' => 'چیدمان', 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'معمولی', 'boxed' => 'کادردار (برگه سفارش)' ) ) );
 		$this->field( 'slots', 'ساعت‌های مراجعه (هر خط یکی)', "۰۹:۰۰\n۱۰:۰۰\n۱۱:۰۰\n۱۲:۰۰\n۱۴:۰۰\n۱۵:۰۰\n۱۶:۰۰\n۱۷:۰۰", Controls_Manager::TEXTAREA );
 		$this->add_control( 'days', array( 'label' => 'تعداد روزهای قابل انتخاب', 'type' => Controls_Manager::NUMBER, 'default' => 7, 'min' => 1, 'max' => 14 ) );
 		$this->field( 'notify_email', 'ایمیل دریافت سفارش (خالی = ایمیل مدیر سایت)', '' );
@@ -56,8 +57,15 @@ class Moblshoo_Order extends Moblshoo_Widget {
 			'days'   => max( 1, min( 14, (int) $s['days'] ) ),
 			'sms'    => (bool) Moblshoo_Orders::sms_ready(),
 		);
+		$boxed = 'boxed' === ( $s['layout'] ?? '' );
+		if ( $boxed ) {
+			$config['boxed'] = true;
+			foreach ( array( 'sofa' => 'sofa', 'chair' => 'chair', 'carpet' => 'rug', 'moquette' => 'carpet' ) as $key => $file ) {
+				$config['icons'][ $key ] = $this->svg( 'pick-' . $file );
+			}
+		}
 		?>
-		<div class="ms ms-order" data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+		<div class="ms ms-order<?php echo $boxed ? ' ms-order--boxed' : ''; ?>" data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<div class="o-steps"></div>
 			<div class="o-panel"><div class="o-inner"><noscript>برای ثبت سفارش، جاوااسکریپت مرورگر را روشن کنید یا تلفنی تماس بگیرید.</noscript></div></div>
 		</div>

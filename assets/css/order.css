@@ -141,3 +141,26 @@ body.ms-printing>*:not(.ms-inv){display:none!important}
 @media (prefers-reduced-motion:reduce){
 .ms-order *{animation:none!important;transition:none!important}
 }
+
+/* The order page: the form inside a thin blue frame, services as wide buttons. */
+.ms-order.ms-order--boxed{border:1px solid var(--o-brand);padding:40px 48px 48px}
+.ms-order--boxed .o-steps{margin-bottom:39px}
+.ms-order--boxed .o-panel{padding:44px 24px 53px}
+.ms-order--boxed h3{font-size:18px;margin-bottom:40px}
+.ms-order--boxed .o-grid:not(.o-two){grid-template-columns:repeat(4,175px);gap:40px}
+.ms-order--boxed .o-opt.o-svc{flex-direction:row;height:56px;gap:10px}
+.ms-order--boxed .o-opt.o-svc svg{width:20px;height:20px}
+.ms-order--boxed .o-opt.o-sel svg{color:inherit}
+@media(max-width:1023px){
+.ms-order--boxed .o-grid:not(.o-two){grid-template-columns:repeat(2,minmax(0,175px));gap:12px}
+}
+@media(max-width:767px){
+.ms-order.ms-order--boxed{padding:16px 12px}
+.ms-order--boxed .o-steps{margin-bottom:20px}
+.ms-order--boxed .o-panel{padding:28px 12px}
+.ms-order--boxed h3{font-size:15px;margin-bottom:24px}
+.ms-order--boxed .o-opt.o-svc{height:52px}
+}
+.ms-order--boxed .o-st .o-num{font-size:34px;height:42px}
+.ms-order--boxed .o-st .o-lb{margin-top:4px}
+@media(max-width:767px){.ms-order--boxed .o-st .o-num{font-size:26px;height:32px}}

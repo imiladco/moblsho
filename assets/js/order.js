@@ -33,6 +33,10 @@
 		var C = JSON.parse( root.dataset.config ), P = C.prices;
 		var stepsBox = root.querySelector( '.o-steps' ), view = root.querySelector( '.o-inner' );
 		var S = { step: 0, sub: 0, services: [], device: '', seats: 5, cushion: false, cn: 0, chairs: 2, carpet: 6, moquette: 10, name: '', phone: '', address: '', offset: '', time: '', website: '', code: '', token: '', timer: 60, busy: false, error: '', done: null };
+		// A service can be preselected by the link that led here (?service=chair).
+		var wanted = new URLSearchParams( location.search ).get( 'service' );
+		var preset = SERVICES.hasOwnProperty( wanted ) ? [ wanted ] : ( C.boxed ? [ 'sofa' ] : [] );
+		S.services = preset.slice();
 		var tick = null, overlay = null, screen = '', shownTotal = 0, checked = '';
 
 		var dayName = new Intl.DateTimeFormat( 'fa-IR-u-ca-persian', { weekday: 'long', month: 'long', day: 'numeric' } );
@@ -106,8 +110,8 @@
 			}
 			if ( 0 === S.step && 0 === S.sub ) {
 				return '<h3>به چه تعداد خدماتی نیاز دارید ؟</h3><div class="o-grid">' + Object.keys( SERVICES ).map( function ( k ) {
-					return button( 'svc', 'data-k="' + k + '" aria-pressed="' + has( k ) + '"', 'o-opt o-svc' + ( has( k ) ? ' o-sel' : '' ), ic( k ) + SERVICES[ k ] );
-				} ).join( '' ) + '</div>' + nav( false, 'ادامه', 'next', ! S.services.length );
+					return button( 'svc', 'data-k="' + k + '" aria-pressed="' + has( k ) + '"', 'o-opt o-svc' + ( has( k ) ? ' o-sel' : '' ), ( C.icons ? C.icons[ k ] : ic( k ) ) + SERVICES[ k ] );
+				} ).join( '' ) + '</div>' + nav( false, C.boxed ? 'ثبت و تکمیل اطلاعات' : 'ادامه', 'next', ! S.services.length );
 			}
 			if ( 0 === S.step && 1 === S.sub ) {
 				return '<h3>شست‌وشو با چه دستگاهی انجام شود ؟</h3><div class="o-grid o-two">' + Object.keys( DEVICES ).map( function ( k ) {
@@ -317,7 +321,7 @@
 			invoice: invoice,
 			reset: function () {
 				closeInvoice();
-				Object.assign( S, { step: 0, sub: 0, services: [], device: '', cushion: false, cn: 0, code: '', token: '', done: null, error: '' } );
+				Object.assign( S, { step: 0, sub: 0, services: preset.slice(), device: '', cushion: false, cn: 0, code: '', token: '', done: null, error: '' } );
 				render();
 				reveal();
 			}
