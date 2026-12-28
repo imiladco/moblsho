@@ -8,6 +8,9 @@ import json, sys
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from elements import *  # noqa: F401,F403
+import elements
+
+elements._n = 100000  # own id range: atomic style classes are global, header/footer use the low numbers
 
 media.update(json.load(open(sys.argv[1])))
 
