@@ -90,7 +90,8 @@ async function exportItems(list) {
     var want = list[i], f = items.get(want.id);
     try {
       var bytes;
-      if (want.format === 'ORIGINAL') {
+      // A hidden image cannot be rendered; convert its source file instead.
+      if (want.format === 'ORIGINAL' || (f.hidden && f.hash && (want.format === 'WEBP' || want.format === 'AVIF'))) {
         bytes = await figma.getImageByHash(f.hash).getBytesAsync();
       } else if (want.format === 'SVG' || want.format === 'PDF') {
         bytes = await f.node.exportAsync({ format: want.format });

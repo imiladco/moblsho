@@ -12,6 +12,7 @@ button{cursor:pointer}button.primary{background:#0d6efd;border-color:#0d6efd;col
 .meta input{width:100%;direction:auto}.meta small{color:#888}
 #status{margin-inline-start:auto;color:#666}
 </style>
+<!--vendor-->
 <header>
   <label>صفحه <select id="page"></select></label>
   <label>فریم <select id="frame" style="max-width:170px"></select></label>
@@ -24,6 +25,7 @@ button{cursor:pointer}button.primary{background:#0d6efd;border-color:#0d6efd;col
   <label><input type="checkbox" id="all"> انتخاب همه</label>
   <label>فرمت انتخاب‌شده‌ها <select id="bulkFormat"><option value="">—</option></select></label>
   <label>اندازه <select id="bulkScale"><option value="">—</option></select></label>
+  <label>کیفیت WEBP/AVIF <input type="number" id="quality" min="1" max="100" value="70" style="width:52px;font:inherit"></label>
   <span id="status"></span>
   <button class="primary" id="export" disabled>خروجی ZIP</button>
 </footer>
@@ -61,8 +63,8 @@ function zip(files) {
 
 var $ = function (id) { return document.getElementById(id); };
 var send = function (m) { parent.postMessage({ pluginMessage: m }, '*'); };
-var rows = [], files = [], used = new Set(), title = 'assets', queue = Promise.resolve();
-var FORMATS = ['ORIGINAL', 'PNG', 'JPG', 'WEBP', 'SVG', 'PDF'], SCALES = [1, 2, 3, 4];
+var failedConversions = [], rows = [], files = [], used = new Set(), title = 'assets', queue = Promise.resolve();
+var FORMATS = ['ORIGINAL', 'PNG', 'JPG', 'WEBP', 'AVIF', 'SVG', 'PDF'], SCALES = [1, 2, 3, 4];
 var LABEL = { ORIGINAL: 'فایل اصلی' }, KIND = { image: 'تصویر', icon: 'آیکون', object: 'آبجکت' };
 
 function options(select, values, label) {
@@ -73,7 +75,7 @@ function options(select, values, label) {
 options($('bulkFormat'), FORMATS, function (f) { return LABEL[f] || f; });
 options($('bulkScale'), SCALES, function (s) { return s + 'x'; });
 
-function syncScale(row) { row.scale.disabled = ['PNG', 'JPG', 'WEBP'].indexOf(row.format.value) < 0; }
+function syncScale(row) { row.scale.disabled = ['PNG', 'JPG', 'WEBP', 'AVIF'].indexOf(row.format.value) < 0; }
 function shown() {
   var kind = $('kind').value, q = $('search').value.toLowerCase();
   return rows.filter(function (r) {
@@ -124,7 +126,7 @@ $('all').onchange = function () { shown().forEach(function (r) { r.check.checked
   };
 });
 $('export').onclick = function () {
-  files = []; used = new Set();
+  files = []; used = new Set(); failedConversions = [];
   this.disabled = true;
   $('status').textContent = 'در حال خروجی…';
   send({ type: 'export', items: rows.filter(function (r) { return r.check.checked; }).map(function (r) {
@@ -138,20 +140,31 @@ function extension(bytes, format) {
 }
 function path(name, ext, scale) {
   var base = name.replace(/[\\\/:*?"<>|\n]+/g, '-').trim().slice(0, 60) || 'asset';
-  if (scale > 1 && ['png', 'jpg', 'webp'].indexOf(ext) > -1) base += '@' + scale + 'x';
+  if (scale > 1 && ['png', 'jpg', 'webp', 'avif'].indexOf(ext) > -1) base += '@' + scale + 'x';
   var p = base + '.' + ext;
   for (var i = 2; used.has(p); i++) p = base + '-' + i + '.' + ext;
   used.add(p);
   return p;
 }
-async function toWebp(bytes) {
+async function draw(bytes) {
   var bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
   var canvas = document.createElement('canvas');
   canvas.width = bitmap.width; canvas.height = bitmap.height;
   canvas.getContext('2d').drawImage(bitmap, 0, 0);
-  var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/webp', 0.9); });
+  return canvas;
+}
+function quality() { return Math.min(100, Math.max(1, +$('quality').value || 70)); }
+async function toWebp(bytes) {
+  var canvas = await draw(bytes);
+  var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/webp', quality() / 100); });
   if (!blob || blob.type !== 'image/webp') throw new Error('webp');
   return new Uint8Array(await blob.arrayBuffer());
+}
+async function toAvif(bytes, name) {
+  var canvas = await draw(bytes);
+  $('status').textContent = 'ساخت AVIF: ' + name + '…';
+  await new Promise(function (ok) { setTimeout(ok, 30); }); // let the text paint
+  return encodeAvif(canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height), quality());
 }
 function handle(msg) {
   if (msg.type === 'pages') {
@@ -175,7 +188,10 @@ function handle(msg) {
     // Keep arrival order: WEBP conversion is asynchronous.
     queue = queue.then(async function () {
       var bytes = msg.bytes, format = msg.format;
-      if (format === 'WEBP') { try { bytes = await toWebp(bytes); } catch (e) { format = 'PNG'; } }
+      try {
+        if (format === 'WEBP') bytes = await toWebp(bytes);
+        if (format === 'AVIF') bytes = await toAvif(bytes, msg.name);
+      } catch (e) { format = 'ORIGINAL'; failedConversions.push(msg.name); } // keep the rendered file
       files.push({ name: path(msg.name, extension(bytes, format), msg.format === 'ORIGINAL' ? 1 : msg.scale), bytes: bytes });
     });
   } else if (msg.type === 'done') {
@@ -185,7 +201,8 @@ function handle(msg) {
         var a = document.createElement('a');
         a.href = URL.createObjectURL(zip(files)); a.download = title + '.zip'; a.click();
       }
-      $('status').textContent = files.length + ' فایل آماده شد' + (msg.failed.length ? ' · بدون خروجی: ' + msg.failed.join('، ') : '');
+      $('status').textContent = files.length + ' فایل آماده شد' + (msg.failed.length ? ' · بدون خروجی: ' + msg.failed.join('، ') : '') +
+        (failedConversions.length ? ' · تبدیل نشد (PNG ماند): ' + failedConversions.join('، ') : '');
     });
   } else if (msg.type === 'error') {
     $('status').textContent = 'خطا: ' + msg.text;
