@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Moblshoo Core
  * Description: ویجت‌های اختصاصی المنتور برای سایت مبل شو.
- * Version: 0.16.0
+ * Version: 0.16.1
  * Requires PHP: 7.4
  * Requires Plugins: elementor
  * Text Domain: moblshoo
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOBLSHOO_VER', '0.16.0' );
+define( 'MOBLSHOO_VER', '0.16.1' );
 define( 'MOBLSHOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOBLSHOO_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,3 +47,15 @@ add_action(
 		}
 	}
 );
+
+// Elementor keeps rendered widget output. A page rendered while this plugin was off (during an update)
+// would stay without its widgets, so the cache is emptied after every activation and version change.
+register_activation_hook( __FILE__, function () {
+	delete_option( 'moblshoo_cache_ver' );
+} );
+add_action( 'init', function () {
+	if ( MOBLSHOO_VER !== get_option( 'moblshoo_cache_ver' ) && did_action( 'elementor/loaded' ) ) {
+		\Elementor\Plugin::$instance->files_manager->clear_cache();
+		update_option( 'moblshoo_cache_ver', MOBLSHOO_VER );
+	}
+}, 99 );
