@@ -14,7 +14,7 @@ button{cursor:pointer}button.primary{background:#0d6efd;border-color:#0d6efd;col
 </style>
 <header>
   <label>صفحه <select id="page"></select></label>
-  <label><input type="checkbox" id="selection"> فقط انتخاب‌شده</label>
+  <label>فریم <select id="frame" style="max-width:170px"></select></label>
   <select id="kind"><option value="">همه</option><option value="image" selected>تصاویر</option><option value="icon">آیکون‌ها</option><option value="object">آبجکت‌ها</option></select>
   <input type="search" id="search" placeholder="جستجوی نام">
   <button id="refresh">لیست کن</button>
@@ -107,9 +107,10 @@ function addRow(item) {
 }
 function scan() {
   $('status').textContent = 'در حال بررسی…';
-  send({ type: 'scan', page: $('page').value, selection: $('selection').checked });
+  send({ type: 'scan', page: $('page').value, frame: $('frame').value });
 }
-$('refresh').onclick = $('page').onchange = $('selection').onchange = scan;
+$('refresh').onclick = $('frame').onchange = scan;
+$('page').onchange = function () { $('frame').value = ''; scan(); };
 $('kind').onchange = $('search').oninput = function () { shown(); $('all').checked = false; };
 $('all').onchange = function () { shown().forEach(function (r) { r.check.checked = $('all').checked; }); count(); };
 ['bulkFormat', 'bulkScale'].forEach(function (id) {
@@ -157,6 +158,13 @@ function handle(msg) {
     options($('page'), msg.pages.map(function (p) { return p.id; }), function (id) { return msg.pages.filter(function (p) { return p.id === id; })[0].name; });
     $('page').value = msg.current;
     scan();
+  } else if (msg.type === 'frames') {
+    var frame = $('frame');
+    frame.textContent = '';
+    msg.frames.concat([{ id: '*', name: 'همه‌ی صفحه' }]).forEach(function (f) {
+      options(frame, [f.id], function () { return f.name; });
+    });
+    frame.value = msg.current;
   } else if (msg.type === 'list') {
     rows = []; $('list').textContent = ''; $('all').checked = false; title = msg.page;
     msg.items.forEach(addRow); shown(); count();

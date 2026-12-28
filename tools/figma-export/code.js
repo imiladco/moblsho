@@ -36,16 +36,39 @@ function collect(node, depth, hidden, out, seen) {
   if (node.children) node.children.forEach(function (c) { collect(c, depth + 1, hidden, out, seen); });
 }
 
-async function scan(pageId, onlySelection) {
+// Top-level frames of a page, including the ones grouped in Figma sections.
+function framesOf(node) {
+  var out = [];
+  node.children.forEach(function (c) {
+    if (c.type === 'SECTION') out = out.concat(framesOf(c));
+    else if (BOX.indexOf(c.type) > -1) out.push(c);
+  });
+  return out;
+}
+// The frame the user has selected (or is working in), else the first one.
+function defaultFrame(page, frames) {
+  var node = page.selection[0];
+  while (node) {
+    if (frames.indexOf(node) > -1) return node;
+    node = node.parent;
+  }
+  return frames[0];
+}
+
+async function scan(pageId, frameId) {
   var token = ++run;
   var page = figma.root.children.filter(function (p) { return p.id === pageId; })[0] || figma.currentPage;
   await page.loadAsync();
   if (page !== figma.currentPage) await figma.setCurrentPageAsync(page);
-  var roots = onlySelection && page.selection.length ? page.selection : page.children;
+  var frames = framesOf(page);
+  var chosen = frameId === '*' ? null
+    : frames.filter(function (f) { return f.id === frameId; })[0] || defaultFrame(page, frames);
+  var roots = chosen ? [chosen] : page.children;
+  figma.ui.postMessage({ type: 'frames', current: chosen ? chosen.id : '*', frames: frames.map(function (f) { return { id: f.id, name: f.name }; }) });
   var found = [], seen = new Set();
   roots.forEach(function (n) { collect(n, 0, false, found, seen); });
   items = new Map();
-  figma.ui.postMessage({ type: 'list', page: page.name, items: found.map(function (f, i) {
+  figma.ui.postMessage({ type: 'list', page: chosen ? chosen.name : page.name, items: found.map(function (f, i) {
     items.set(String(i), f);
     return { id: String(i), name: f.node.name, kind: f.type, hidden: f.hidden, w: Math.round(f.node.width), h: Math.round(f.node.height) };
   }) });
@@ -83,7 +106,7 @@ async function exportItems(list) {
 
 figma.showUI(__html__, { width: 620, height: 640 });
 figma.ui.onmessage = function (msg) {
-  var job = msg.type === 'scan' ? scan(msg.page, msg.selection)
+  var job = msg.type === 'scan' ? scan(msg.page, msg.frame)
     : msg.type === 'export' ? exportItems(msg.items) : null;
   if (msg.type === 'ready') {
     figma.ui.postMessage({ type: 'pages', current: figma.currentPage.id, pages: figma.root.children.map(function (p) { return { id: p.id, name: p.name }; }) });
