@@ -42,6 +42,17 @@ html{scroll-behavior:smooth}
 .ms-actions__sep{width:1px;height:16px;background:currentColor;opacity:.7}
 .ms .ms-burger{display:none}
 
+/* Header on inner pages: white bar, coloured logo */
+.ms-header--light{color:var(--ms-on,#0c090c);background:#fff}
+.ms-header--light .ms-top{background:var(--ms-topbar,#2141bc);color:#fff}
+.ms-header--light .ms-nav__item{color:#79697b;opacity:1}
+.ms-header--light .ms-nav__item:hover,.ms-header--light .ms-nav__item.is-active{color:#0c090c}
+.ms-header--light .ms-actions__item svg{filter:none}
+.ms-header--light .ms-actions__sep{background:#e7e4e7;opacity:1}
+@media (min-width:1025px){.ms-header--light .ms-bar{height:148px}}
+@media (max-width:1024px){.ms-header--light .ms-nav{background:#fff}}
+@media (max-width:767px){.ms-header--light .ms-actions__item{background:#f4f6fb}}
+
 /* Hero */
 .ms-hero{color:var(--ms-on,#fff);position:relative;padding-top:69px}
 .ms-hero::before{content:"";position:absolute;inset:40px auto -20px 0;width:46%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M17 8c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9z' fill='none' stroke='%23fff' stroke-opacity='.22'/%3E%3C/svg%3E");-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);pointer-events:none}
@@ -315,8 +326,8 @@ html{scroll-behavior:smooth}
 .ms-footer__social{display:flex;gap:16px}
 .ms .ms-footer__soc{width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#fff;color:#0c090c;transition:background-color .25s,color .25s,transform .25s}
 @media (min-width:1025px){
-.ms-footer__social:not(:hover) a:nth-child(2){background:#1e96fc}
-.ms-footer__social:not(:hover) a:nth-child(2) path{stroke:#fff}
+.ms-footer__social:not(:hover)>:nth-child(2){background:#1e96fc}
+.ms-footer__social:not(:hover)>:nth-child(2) path{stroke:#fff}
 }
 .ms .ms-footer__soc:hover{background:#1e96fc;color:#fff;transform:translateY(-4px)}
 .ms-footer__soc:hover path{stroke:#fff}
@@ -599,3 +610,10 @@ html{scroll-behavior:auto}
 .ms .ms-ba__card.is-live>.ms-ba__after,.ms-ba__card.is-live .ms-ba__handle,.ms-ba__card.is-live .ms-ba__handle::before{transition:none}
 /* No zoom on comparisons: it would pull the picture edge away from the line. */
 .ms .ms-ba__card:has(.ms-ba__handle):hover>img{transform:none}
+/* Footer on inner pages: near-black band */
+.ms-footer--dark .ms-footer__bottom{background:var(--ms-brand,#0c090c)}
+@media (min-width:1025px){
+.ms-footer--dark .ms-footer__social:not(:hover)>:nth-child(2){background:#2141bc}
+}
+.ms .ms-footer--dark .ms-footer__soc:hover,.ms-footer--dark .ms-footer__soc:hover{background:#2141bc}
+.ms-header--light .ms-nav__item.is-active:not(:hover)::after{scale:0 1}

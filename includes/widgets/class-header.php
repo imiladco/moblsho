@@ -9,6 +9,10 @@ class Moblshoo_Header extends Moblshoo_Widget {
 	public function get_icon() { return 'eicon-header'; }
 
 	protected function register_controls() {
+		$this->section( 'look', 'ظاهر' );
+		$this->add_control( 'variant', array( 'label' => 'مدل', 'type' => 'select', 'default' => '', 'options' => array( '' => 'صفحه اصلی (روی هیرو)', 'light' => 'صفحات داخلی (سفید)' ) ) );
+		$this->end_controls_section();
+
 		$this->section( 'top', 'نوار بالا' );
 		$this->field( 'area', 'محدوده', 'کلیه نقاط تهران' );
 		$this->field( 'phone_label', 'عنوان تلفن', 'تماس فوری' );
@@ -40,8 +44,13 @@ class Moblshoo_Header extends Moblshoo_Widget {
 
 	protected function render() {
 		$s = $this->get_settings_for_display();
+		$light = 'light' === ( $s['variant'] ?? '' );
+		// The bundled logo is white; on the white header use the coloured one unless another was chosen.
+		if ( $light && ( $s['logo']['url'] ?? '' ) === self::img_url( 'logo' ) ) {
+			$s['logo'] = self::media_value( 'logo-color' );
+		}
 		?>
-		<header class="ms ms-header">
+		<header class="ms ms-header<?php echo $light ? ' ms-header--light' : ''; ?>">
 			<div class="ms-top">
 				<div class="ms-wrap">
 					<span class="ms-top__area"><span class="ms-ico"><?php echo $this->svg( 'pin' ); ?></span><?php echo esc_html( $s['area'] ); ?></span>

@@ -10,6 +10,10 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 	public function get_icon() { return 'eicon-footer'; }
 
 	protected function register_controls() {
+		$this->section( 'look', 'ظاهر' );
+		$this->add_control( 'variant', array( 'label' => 'مدل', 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'صفحه اصلی (نوار آبی)', 'dark' => 'صفحات داخلی (نوار تیره)' ) ) );
+		$this->end_controls_section();
+
 		$this->section( 'links', 'ستون‌ها' );
 		$this->field( 'col1_title', 'عنوان ستون ۱', 'دسترسی سریع :' );
 		$this->field( 'col1', 'پیوندها (هر خط: متن | نشانی)', "خدمات ما | #services\nتعرفه ها | #order\nحوزه های کاری | #coverage\nسفارش آنلاین | #order", Controls_Manager::TEXTAREA );
@@ -54,7 +58,7 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 	protected function render() {
 		$s = $this->get_settings_for_display();
 		?>
-		<footer class="ms ms-footer">
+		<footer class="ms ms-footer<?php echo 'dark' === ( $s['variant'] ?? '' ) ? ' ms-footer--dark' : ''; ?>">
 			<div class="ms-wrap ms-footer__cols">
 				<?php foreach ( array( 'col1', 'col2' ) as $col ) : ?>
 					<div><h4><?php echo esc_html( $s[ $col . '_title' ] ); ?></h4><ul><?php $this->links( $s[ $col ] ); ?></ul></div>
