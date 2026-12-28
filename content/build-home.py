@@ -6,7 +6,8 @@ def widget(t,s=None): return {'id':nid(),'elType':'widget','widgetType':t,'setti
 def section(els,bg=None,top=0,bottom=0,full=False,gap=0,anchor=None,mt=None,mb=None):
     s={'content_width':'full' if full else 'boxed','flex_gap':{'unit':'px','size':gap,'column':str(gap),'row':str(gap),'isLinked':True},
        'padding':dim(top,bottom,0 if full else 20,0 if full else 20),
-       'padding_mobile':dim(min(top,48),min(bottom,48),0 if full else 16,0 if full else 16)}
+       'padding_mobile':dim(min(top,36),min(bottom,36),0 if full else 16,0 if full else 16),
+       'flex_gap_mobile':{'unit':'px','size':min(gap,20),'column':str(min(gap,20)),'row':str(min(gap,20)),'isLinked':True}}
     if not full: s['boxed_width']={'unit':'px','size':1320}
     if bg: s.update(background_background='classic',background_color=bg)
     if anchor: s['_element_id']=anchor

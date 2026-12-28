@@ -340,40 +340,158 @@ html{scroll-behavior:smooth}
 .ms-footer__cols{grid-template-columns:repeat(2,1fr)}
 .ms-footer__trust{justify-self:start;text-align:right}
 }
+/* Phones */
 @media (max-width:767px){
-.ms-actions{display:none}
+html{scroll-behavior:smooth}
 .ms-wrap{width:calc(100% - 32px)}
-.ms-cta__tile{display:none}
+
+/* header: logo, order button, menu */
+.ms-top{font-size:12px}
+.ms-top .ms-wrap{height:40px}
 .ms-top__phone small{display:none}
-.ms-hero__title{font-size:27px}
-.ms-hero__text{font-size:15px}
-.ms-btn{height:52px}
-.ms-calc{padding:20px}
-.ms-calc__tabs{grid-template-columns:repeat(2,1fr);gap:10px}
-.ms-calc__result{flex-direction:column;align-items:flex-start;padding:16px}
-.ms-head__title,.ms-head--split .ms-head__title{font-size:20px}
-.ms-head--split .ms-head__icon{width:56px;height:56px}
-.ms-features,.ms-services{grid-template-columns:1fr}
-.ms-feature,.ms .ms-service{min-height:0;padding:24px}
-.ms .ms-service{border-color:#e7e4e7}
-.ms-feature__icon{margin-bottom:24px}
-.ms-ba__card{flex-basis:82%}
-.ms-ba__bar{bottom:24px}
-.ms-hero__media{margin-bottom:0}
-.ms-flip__inner{min-height:520px}
-.ms-flip__face{padding:24px}
-.ms-flip__front img{width:100%;height:240px}
-.ms-t__slide{padding:0 18px 20px!important}
-.ms-brands{grid-template-columns:repeat(2,1fr)}
-.ms-brand{height:120px}
-.ms-map__label{font-size:24px}
-.ms-map__tag rect{x:-80px;width:160px}
-.ms-faq summary{font-size:15px;padding:16px;min-height:64px}
-.ms-faq__a{padding:0 16px 20px}
-.ms-footer__cols{grid-template-columns:1fr}
-.ms-footer__about{flex-direction:column;align-items:flex-start}
-.ms-footer__brand p{font-size:15px}
+.ms-top__phone b{font-size:14px}
+.ms-bar{height:72px;gap:12px}
+.ms-nav{inset:72px 0 auto;gap:4px;padding:8px 16px 16px;box-shadow:0 18px 30px rgb(0 0 0/.2)}
+.ms-nav__item{width:100%;min-height:44px}
+.ms-logo img{width:116px}
+.ms-actions{font-size:13px;gap:0}
+.ms-actions__sep,.ms-actions__item:not(:last-child){display:none}
+.ms-actions__item{height:40px;padding:0 12px;gap:8px;border-radius:8px;background:rgb(255 255 255/.14)}
+
+/* hero */
+.ms-hero{padding-top:12px}
+.ms-hero__grid{row-gap:24px}
+.ms-badge{height:34px;padding:0 14px;font-size:12px}
+.ms-badge b{font-size:13px}
+.ms-hero__title{font-size:25px;line-height:1.55;margin-top:14px!important}
+.ms-hero__text{font-size:14px;line-height:1.9;margin-top:10px!important;opacity:.9}
+.ms-hero__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.ms-btn{height:48px;padding:0 8px;gap:8px;font-size:13px}
+.ms-calc{padding:18px 14px;min-height:0}
+.ms-calc__title{font-size:16px;gap:10px}
+.ms-calc__tabs{gap:8px;margin-top:16px}
+.ms .ms-calc__tab{flex-direction:column;gap:6px;height:68px;font-size:12px}
+.ms-calc__go{margin-top:16px;min-height:32px}
+.ms-calc__result{flex-direction:column;align-items:stretch;gap:12px;min-height:0;margin-top:10px;padding:14px;text-align:center}
+.ms-calc__caption{font-size:12px}
+.ms-calc__range{font-size:16px}
+.ms-calc__order{justify-content:center;height:44px;background:rgb(0 188 125/.09)}
+.ms-calc__note{justify-content:flex-start;align-items:flex-start;gap:8px;margin-top:14px!important;font-size:12px}
+.ms-hero__media{width:108%;margin:-30px -4% 0;justify-self:center}
+
+/* headings */
+.ms-head{gap:6px}
+.ms-head__main,.ms-head--split .ms-head__main{gap:12px}
+.ms-head__icon svg{width:22px;height:22px}
+.ms-head__title,.ms-head--split .ms-head__title{font-size:18px;line-height:1.6}
+.ms-head__text,.ms-head--split .ms-head__text{width:100%;font-size:13px;line-height:1.9}
+.ms-head--split{gap:8px}
+.ms-head--split .ms-head__icon{width:48px;height:48px}
+.ms-head--split .ms-head__side{width:100%}
+.ms-more{margin-top:6px;min-height:36px;font-size:13px}
+
+/* features and services: two columns */
+.ms-features,.ms-services{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ms-feature{min-height:0;padding:16px}
+.ms-feature__icon{height:40px;margin-bottom:16px}
+.ms-feature__icon svg,.ms-feature__icon img{max-height:40px;width:auto}
+.ms-feature__kicker{font-size:11px}
+.ms-feature__title{font-size:13px;line-height:1.8}
+.ms .ms-service{min-height:0;padding:16px 14px;border-color:#e7e4e7}
+.ms-service__art{height:56px;margin:0 0 14px}
+.ms-service__art svg,.ms-service__art img{height:56px;width:auto}
+.ms-service__title{font-size:13px;line-height:1.8}
+.ms-service__text{margin-top:4px;font-size:12px;line-height:1.9}
+.ms-service__arrow{display:none}
+
+/* before / after: swipe, next card peeks */
+.ms-ba{gap:12px;scrollbar-width:none}
+.ms-ba::-webkit-scrollbar{display:none}
+.ms-ba__card{flex-basis:80%}
+.ms-ba__bar{bottom:16px;height:48px;padding:0 14px;gap:14px}
+.ms-ba__label{padding-left:14px;font-size:13px}
+.ms .ms-ba__btn{width:36px;height:44px}
+.ms-ba__arrows{gap:4px}
+
+/* machines */
+.ms-compare{gap:12px}
+.ms-flip__inner{min-height:420px}
+.ms-flip__face{padding:20px 16px}
+.ms-flip__front{justify-content:center;padding-top:20px}
+.ms-flip__front img{width:100%;height:220px;margin:16px 0 20px}
+.ms-flip__title{font-size:15px}
+.ms-flip__specs div{padding:11px 0;font-size:13px}
+.ms-flip__specs dd{text-align:left}
+
+/* testimonials */
+.ms-t__stage{min-height:0}
+.ms-t__slide{padding:0 16px 20px!important}
+.ms-t__who{padding:0 16px}
+.ms-t__who img{width:48px;height:48px}
+.ms-t__who img:not([src]){display:none}
+.ms-t__quote{margin-block:auto!important;padding-top:16px!important;font-size:13px;line-height:2}
+.ms-t__score{margin-top:12px;font-size:15px}
+.ms-t__pages{margin-top:14px;gap:4px}
+.ms-t__nums{gap:4px}
+.ms .ms-t__pages button{min-width:40px;height:44px}
+.ms-t__pages [data-step]{margin:0}
+
+/* brands */
+.ms-brands{display:flex;flex-wrap:wrap;justify-content:center;padding:8px 0}
+.ms-brands li{width:25%}
+.ms .ms-brand{height:76px}
+.ms-brand img{width:calc(var(--ms-logo,112px)*.62);height:calc(var(--ms-logo,112px)*.62)}
+
+/* map */
+.ms-coverage{gap:16px;padding:10px}
+.ms-map__legend{justify-content:center;gap:16px;padding-top:6px!important;font-size:12px}
+.ms-map svg{width:100%;margin:14px auto 0}
+.ms-map__label{font-size:27px}
+.ms-map__tag > *{transform:scale(1.65)}
+.ms-map__tag .ms-map__label{font-size:16px}
+.ms-panel{padding:16px 14px}
+.ms-panel__head{font-size:15px}
+.ms-panel__status{margin-top:8px!important;padding-bottom:14px!important;font-size:13px}
+.ms-panel__hoods{padding:14px 0}
+.ms-panel__hoods ul{gap:8px;margin-top:10px}
+.ms-panel__hoods li{padding:4px 12px;font-size:13px}
+.ms .ms-panel__points{padding:14px 0 6px;font-size:13px}
+.ms .ms-btn--brand,.ms .ms-btn--line{height:48px}
+.ms .ms-btn--line{margin-top:10px}
+
+/* faq */
+.ms-faq{gap:8px}
+.ms-faq summary,.ms-faq [open] summary{gap:10px;min-height:56px;padding:12px 14px;font-size:13px;line-height:1.9}
+.ms-faq__a{padding:0 14px 16px;font-size:13px;line-height:2}
+
+/* call to action */
+.ms-cta{gap:20px;min-height:0;margin-bottom:56px;padding:24px 16px 0;text-align:center}
+.ms-cta__copy{max-width:none}
+.ms-cta__kicker{font-size:13px}
+.ms-cta__title{font-size:21px;line-height:1.6}
+.ms-cta__btn{height:48px;margin-top:16px}
+.ms-cta__art{width:100%;min-height:104px}
+.ms .ms-cta__card{left:0;width:100%;height:136px;bottom:-32px;gap:10px}
+.ms-cta__ring svg{width:40px;height:40px}
 .ms-cta__phone{font-size:24px}
+.ms-cta__tile{display:none}
+
+/* footer */
+.ms-footer__cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px;padding:8px 0 32px}
+.ms-footer__cols>:nth-child(n+3){grid-column:1/-1}
+.ms-footer h4{font-size:15px;margin-bottom:10px}
+.ms-footer__cols ul li,.ms-footer__cols small{font-size:13px}
+.ms-footer__cols li a{padding:6px 0}
+.ms-footer__trust{justify-self:stretch;text-align:right}
+.ms-footer__bottom{padding:32px 0 24px}
+.ms-footer__about{flex-direction:column;align-items:flex-start;gap:20px;padding-bottom:24px}
+.ms-footer__brand{gap:14px}
+.ms-footer__brand img{width:32px}
+.ms-footer__brand b{font-size:18px}
+.ms-footer__brand p{font-size:13px;line-height:2}
+.ms .ms-footer__soc{width:48px;height:48px}
+.ms-footer__legal{flex-direction:column;gap:14px;padding-top:24px;font-size:12px}
+.ms-footer__legal ul{justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}

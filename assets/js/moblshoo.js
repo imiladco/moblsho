@@ -106,6 +106,14 @@
 				go( button.dataset.step ? index + +button.dataset.step : +button.dataset.go );
 				play();
 			} );
+			// Swipe on touch screens; in RTL the next slide comes from the left.
+			var startX = null;
+			el.addEventListener( 'touchstart', function ( e ) { startX = e.touches[ 0 ].clientX; stop(); }, { passive: true } );
+			el.addEventListener( 'touchend', function ( e ) {
+				var dx = null === startX ? 0 : e.changedTouches[ 0 ].clientX - startX;
+				if ( Math.abs( dx ) > 40 ) { go( Math.min( count - 1, Math.max( 0, index + ( dx > 0 ? 1 : -1 ) ) ) ); }
+				play();
+			}, { passive: true } );
 			el.addEventListener( 'mouseenter', stop );
 			el.addEventListener( 'mouseleave', play );
 			el.addEventListener( 'focusin', stop );
