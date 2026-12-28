@@ -10,6 +10,12 @@ function imageHash(node) {
   var fill = node.fills.filter(function (f) { return f.type === 'IMAGE' && f.imageHash; })[0];
   return fill ? fill.imageHash : null;
 }
+// Anything with a bitmap inside would be embedded in an SVG as megabytes of base64.
+function hasRaster(node) {
+  var paints = [].concat(Array.isArray(node.fills) ? node.fills : [], Array.isArray(node.strokes) ? node.strokes : []);
+  return paints.some(function (p) { return (p.type === 'IMAGE' || p.type === 'VIDEO') && p.visible !== false; }) ||
+    (!!node.children && node.children.some(function (c) { return c.visible !== false && hasRaster(c); }));
+}
 function isArtOnly(node) {
   if (node.type === 'TEXT' || imageHash(node)) return false;
   return !node.children || node.children.every(isArtOnly);
@@ -70,7 +76,7 @@ async function scan(pageId, frameId) {
   items = new Map();
   figma.ui.postMessage({ type: 'list', page: chosen ? chosen.name : page.name, items: found.map(function (f, i) {
     items.set(String(i), f);
-    return { id: String(i), name: f.node.name, kind: f.type, hidden: f.hidden, w: Math.round(f.node.width), h: Math.round(f.node.height) };
+    return { id: String(i), name: f.node.name, kind: f.type, raster: hasRaster(f.node), hidden: f.hidden, w: Math.round(f.node.width), h: Math.round(f.node.height) };
   }) });
   for (var [id, f] of items) {
     if (token !== run) return;

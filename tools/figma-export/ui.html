@@ -96,8 +96,8 @@ function addRow(item) {
   var i = el.querySelectorAll('input'), s = el.querySelectorAll('select');
   var row = { item: item, el: el, check: i[0], name: i[1], format: s[0], scale: s[1], pic: el.querySelector('.pic') };
   row.name.value = item.name;
-  el.querySelector('small').textContent = KIND[item.kind] + ' · \u2066' + item.w + '×' + item.h + '\u2069' + (item.hidden ? ' · لایه مخفی' : '');
-  var formats = FORMATS.filter(function (f) { return f !== 'ORIGINAL' || item.kind === 'image'; });
+  el.querySelector('small').textContent = KIND[item.kind] + ' · \u2066' + item.w + '×' + item.h + '\u2069' + (item.hidden ? ' · لایه مخفی' : '') + (item.raster && item.kind !== 'image' ? ' · داخلش عکس دارد' : '');
+  var formats = FORMATS.filter(function (f) { return (f !== 'ORIGINAL' || item.kind === 'image') && (f !== 'SVG' || !item.raster); });
   options(row.format, formats, function (f) { return LABEL[f] || f; });
   options(row.scale, SCALES, function (v) { return v + 'x'; });
   row.format.value = item.kind === 'image' ? 'ORIGINAL' : item.kind === 'icon' ? 'SVG' : 'PNG';
@@ -146,6 +146,17 @@ function path(name, ext, scale) {
   used.add(p);
   return p;
 }
+// Figma writes path coordinates with far more precision than a screen can show.
+function slimSvg(bytes) {
+  var text = new TextDecoder().decode(bytes)
+    .replace(/ d="([^"]*)"/g, function (_, d) {
+      return ' d="' + d.replace(/-?\d*\.\d{3,}(e-?\d+)?/g, function (n) { return ' ' + Math.round(n * 100) / 100; })
+        .replace(/ +/g, ' ').replace(/([A-Za-z]) /g, '$1').trim() + '"';
+    })
+    .replace(/>\s+</g, '><');
+  return new TextEncoder().encode(text);
+}
+function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
 async function draw(bytes) {
   var bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
   var canvas = document.createElement('canvas');
@@ -191,6 +202,7 @@ function handle(msg) {
       try {
         if (format === 'WEBP') bytes = await toWebp(bytes);
         if (format === 'AVIF') bytes = await toAvif(bytes, msg.name);
+        if (format === 'SVG') bytes = slimSvg(bytes);
       } catch (e) { format = 'ORIGINAL'; failedConversions.push(msg.name); } // keep the rendered file
       files.push({ name: path(msg.name, extension(bytes, format), msg.format === 'ORIGINAL' ? 1 : msg.scale), bytes: bytes });
     });
@@ -201,7 +213,10 @@ function handle(msg) {
         var a = document.createElement('a');
         a.href = URL.createObjectURL(zip(files)); a.download = title + '.zip'; a.click();
       }
-      $('status').textContent = files.length + ' فایل آماده شد' + (msg.failed.length ? ' · بدون خروجی: ' + msg.failed.join('، ') : '') +
+      var total = files.reduce(function (sum, f) { return sum + f.bytes.length; }, 0);
+      var heavy = files.filter(function (f) { return /\.svg$/.test(f.name) && f.bytes.length > 100 * 1024; });
+      $('status').textContent = files.length + ' فایل آماده شد (' + size(total) + ')' +
+        (heavy.length ? ' · SVG سنگین: ' + heavy.map(function (f) { return f.name + ' ' + size(f.bytes.length); }).join('، ') : '') + (msg.failed.length ? ' · بدون خروجی: ' + msg.failed.join('، ') : '') +
         (failedConversions.length ? ' · تبدیل نشد (PNG ماند): ' + failedConversions.join('، ') : '');
     });
   } else if (msg.type === 'error') {
