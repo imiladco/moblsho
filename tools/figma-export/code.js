@@ -1,5 +1,5 @@
 // Lists images, icons and objects of a page; exports the ticked ones in the chosen format.
-var ICON_MAX = 160;
+var ICON_MAX = 400; // vector-only art (icons, logos, illustrations) up to this size
 var VECTOR = ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'POLYGON', 'LINE', 'ELLIPSE'];
 var BOX = ['FRAME', 'GROUP', 'COMPONENT', 'INSTANCE', 'COMPONENT_SET'];
 var items = new Map(); // id -> { node, hash }
@@ -28,12 +28,22 @@ function isIcon(node) {
   if (VECTOR.indexOf(node.type) > -1) return !imageHash(node);
   return BOX.indexOf(node.type) > -1 && isArtOnly(node) && hasVector(node);
 }
+// Same shapes and colours, not merely the same name: layers are often all called "Frame".
+function signature(node) {
+  var s = node.type + Math.round(node.width) + 'x' + Math.round(node.height);
+  if (Array.isArray(node.vectorPaths)) s += node.vectorPaths.map(function (p) { return p.data; }).join('');
+  [node.fills, node.strokes].forEach(function (paints) {
+    if (Array.isArray(paints)) s += JSON.stringify(paints.map(function (p) { return p.color || p.type; }));
+  });
+  if (node.children) s += '[' + node.children.map(function (c) { return Math.round(c.x) + ',' + Math.round(c.y) + signature(c); }).join(';') + ']';
+  return s;
+}
 function collect(node, depth, hidden, out, seen) {
   hidden = hidden || node.visible === false;
   var hash = imageHash(node);
   if (hash && !seen.has(hash)) { seen.add(hash); out.push({ node: node, hash: hash, type: 'image', hidden: hidden }); }
   if (isIcon(node)) {
-    var sign = node.name + '|' + Math.round(node.width) + 'x' + Math.round(node.height);
+    var sign = signature(node);
     if (!seen.has(sign)) { seen.add(sign); out.push({ node: node, type: 'icon', hidden: hidden }); }
     return;
   }
@@ -96,8 +106,14 @@ async function exportItems(list) {
     var want = list[i], f = items.get(want.id);
     try {
       var bytes;
-      // A hidden image cannot be rendered; convert its source file instead.
-      if (want.format === 'ORIGINAL' || (f.hidden && f.hash && (want.format === 'WEBP' || want.format === 'AVIF'))) {
+      // Rendering an image layer would bake in whatever sits on top of it (buttons, labels),
+      // and a hidden one cannot be rendered at all: use its source file instead.
+      var format = want.format, scale = want.scale;
+      if (f.hash && format !== 'PDF' && (f.hidden || (f.node.children && f.node.children.length))) {
+        if (format !== 'WEBP' && format !== 'AVIF') format = 'ORIGINAL';
+        scale = 1;
+        bytes = await figma.getImageByHash(f.hash).getBytesAsync();
+      } else if (format === 'ORIGINAL') {
         bytes = await figma.getImageByHash(f.hash).getBytesAsync();
       } else if (want.format === 'SVG' || want.format === 'PDF') {
         bytes = await f.node.exportAsync({ format: want.format });
@@ -105,7 +121,7 @@ async function exportItems(list) {
         // WEBP is encoded in the window from a PNG render.
         bytes = await f.node.exportAsync({ format: want.format === 'JPG' ? 'JPG' : 'PNG', constraint: { type: 'SCALE', value: want.scale } });
       }
-      figma.ui.postMessage({ type: 'file', name: want.name, format: want.format, scale: want.scale, bytes: bytes });
+      figma.ui.postMessage({ type: 'file', name: want.name, format: format, scale: scale, bytes: bytes });
     } catch (e) { failed.push(want.name); }
   }
   figma.ui.postMessage({ type: 'done', failed: failed });

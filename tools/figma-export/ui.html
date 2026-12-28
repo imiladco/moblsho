@@ -84,8 +84,10 @@ function shown() {
     return ok;
   });
 }
+// Only what is ticked AND visible under the current filter is exported.
+function picked() { return rows.filter(function (r) { return r.check.checked && r.el.style.display !== 'none'; }); }
 function count() {
-  var n = rows.filter(function (r) { return r.check.checked; }).length;
+  var n = picked().length;
   $('export').disabled = !n;
   $('status').textContent = n + ' از ' + rows.length + ' انتخاب شده';
 }
@@ -113,14 +115,14 @@ function scan() {
 }
 $('refresh').onclick = $('frame').onchange = scan;
 $('page').onchange = function () { $('frame').value = ''; scan(); };
-$('kind').onchange = $('search').oninput = function () { shown(); $('all').checked = false; };
+$('kind').onchange = $('search').oninput = function () { shown(); $('all').checked = false; count(); };
 $('all').onchange = function () { shown().forEach(function (r) { r.check.checked = $('all').checked; }); count(); };
 ['bulkFormat', 'bulkScale'].forEach(function (id) {
   $(id).onchange = function () {
     var key = id === 'bulkFormat' ? 'format' : 'scale', value = this.value;
     rows.forEach(function (r) {
       var allowed = Array.prototype.some.call(r[key].options, function (o) { return o.value === value; });
-      if (r.check.checked && allowed) { r[key].value = value; syncScale(r); }
+      if (r.check.checked && r.el.style.display !== 'none' && allowed) { r[key].value = value; syncScale(r); }
     });
     this.value = '';
   };
@@ -129,7 +131,7 @@ $('export').onclick = function () {
   files = []; used = new Set(); failedConversions = [];
   this.disabled = true;
   $('status').textContent = 'در حال خروجی…';
-  send({ type: 'export', items: rows.filter(function (r) { return r.check.checked; }).map(function (r) {
+  send({ type: 'export', items: picked().map(function (r) {
     return { id: r.item.id, name: r.name.value, format: r.format.value, scale: +r.scale.value };
   }) });
 };
