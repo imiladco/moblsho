@@ -976,3 +976,38 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-about__years strong{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .ms-fx-nav .elementor-nav-menu .menu-item.ms-active>a.elementor-item::before{background-color:#2dca87}
 .ms-about__years strong{margin:0 0 0 12px}
+/* contact us */
+.ms-feature__link{display:contents;color:inherit;text-decoration:none}
+.ms-features.ms-features--contact{display:flex;justify-content:center;flex-wrap:wrap;gap:24px 178px;margin:0;padding:0}
+.ms-features--contact .ms-feature{position:relative;flex-direction:row;align-items:center;gap:24px;min-height:0;padding:0;border:0;background:none;overflow:visible}
+.ms-features--contact .ms-feature:hover{transform:none;box-shadow:none}
+.ms-features--contact .ms-feature+.ms-feature::before{content:"";position:absolute;inset-inline-start:-89px;top:50%;width:1px;height:16px;margin-top:-8px;background:#e7e4e7}
+.ms-features--contact .ms-feature__icon{color:#79697b;transition:color .25s,rotate .4s}
+.ms-features--contact .ms-feature__icon svg{width:24px;height:24px}
+.ms-features--contact .ms-feature__kicker{margin:0;font-size:14px;color:#79697b}
+.ms-features--contact .ms-feature__title{margin:0;direction:ltr;unicode-bidi:isolate;font-size:18px;font-weight:800;color:#0c090c;transition:color .25s}
+.ms-features--contact .ms-feature:hover :is(.ms-feature__icon,.ms-feature__title){color:#2141bc}
+.ms-features--contact .ms-feature:hover .ms-feature__icon{rotate:-8deg}
+.ms-features.ms-features--pick{display:flex;justify-content:center;gap:32px;margin:0;padding:0}
+.ms-features--pick .ms-feature{position:relative;width:144px;height:144px;min-height:0;padding:0;justify-content:center;align-items:center;gap:8px;border:1px solid #fff;background:#fff;text-align:center;transition:border-color .25s,translate .3s}
+.ms-features--pick .ms-feature:hover{transform:none;box-shadow:none;translate:0 -4px}
+.ms-features.ms-features--pick .ms-feature:is(.is-active,:hover,:focus-within){border-color:#0c090c}
+.ms-features.ms-features--pick:hover .ms-feature.is-active:not(:hover){border-color:#fff}
+.ms-features--pick .ms-feature__link::after{content:"";position:absolute;inset:0}
+.ms-features--pick .ms-feature__icon{color:#0c090c;margin:0}
+.ms-features--pick .is-active .ms-feature__icon{color:#79697b}
+.ms-features--pick .ms-feature__icon svg{width:24px;height:24px}
+.ms-features--pick .ms-feature__title{margin:0;font-size:14px;font-weight:400;color:#79697b}
+.ms-features--pick .is-active .ms-feature__title{color:#0c090c}
+.ms-center{align-self:center;text-align:center}
+.ms-gap-after{margin-bottom:144px!important}
+@media(max-width:767px){
+.ms-features.ms-features--contact{flex-direction:column;align-items:flex-start;gap:20px}
+.ms-features--contact .ms-feature+.ms-feature::before{display:none}
+.ms-features.ms-features--pick{gap:8px}
+.ms-features--pick .ms-feature{width:calc(25% - 6px);height:96px}
+.ms-features--pick .ms-feature__title{font-size:12px}
+.ms-gap-after{margin-bottom:48px!important}
+}
+.ms .ms-features .ms-feature>a.ms-feature__link{display:contents}
+.ms-features.ms-features--contact .ms-feature__icon{margin:0;height:auto}

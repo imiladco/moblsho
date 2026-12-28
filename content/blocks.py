@@ -73,3 +73,14 @@ def crumbs(label):
     return widget("ms-list", {"title": "", "direction": "row", "underline": "", "label": "مسیر صفحه",
                               "items": items([{"text": t, "link_type": "url", "link": {"url": u}} for t, u in label]),
                               "_css_classes": "ms-crumbs"})
+
+
+def lead(title_, text_, level="h2"):
+    """A large heading with its paragraph beside it."""
+    heading_ = widget("heading", {"title": title_, "header_size": level, "title_color": DARK,
+                                  "typography_typography": "custom", "typography_font_size": px(28), "typography_font_size_mobile": px(20),
+                                  "typography_font_weight": "400", "typography_line_height": {"unit": "em", "size": 1.45},
+                                  "_element_width": "auto"}, "ms-fx-rise")
+    return box([heading_, p(text_, 16, mobile={"font_size": 14, "width": "100%"}, width="56%", line_height=1.75)],
+               {"justify_content": "space-between", "align_items": "flex-start", "width": "100%", "gap": 32},
+               mobile={"flex_direction": "column", "gap": 12}, title="تیتر و متن")

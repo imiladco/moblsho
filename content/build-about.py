@@ -16,21 +16,10 @@ media.update(json.load(open(sys.argv[1])))
 from blocks import *  # noqa: E402,F401,F403
 
 
-def lead(title_, text_):
-    """A large heading with its paragraph beside it."""
-    heading_ = widget("heading", {"title": title_, "header_size": "h1" if "مبل‌شو؛" in title_ else "h2", "title_color": DARK,
-                                  "typography_typography": "custom", "typography_font_size": px(28), "typography_font_size_mobile": px(20),
-                                  "typography_font_weight": "400", "typography_line_height": {"unit": "em", "size": 1.45},
-                                  "_element_width": "auto"}, "ms-fx-rise")
-    return box([heading_, p(text_, 16, mobile={"font_size": 14, "width": "100%"}, width="56%", line_height=1.75)],
-               {"justify_content": "space-between", "align_items": "flex-start", "width": "100%", "gap": 32},
-               mobile={"flex_direction": "column", "gap": 12}, title="تیتر و متن")
-
-
 intro = band([
     crumbs([("مبل شو", "/"), ("درباره ما", "#")]),
     lead("<strong>مبل‌شو؛</strong> همراه شما در حفظ <br>پاکیزگی خانه و محیط کار",
-         "مبل‌شو مجموعه‌ای متخصص در ارائه خدمات شست‌وشوی مبلمان، فرش و موکت در محل است که با بهره‌گیری از تجهیزات حرفه‌ای و نیروهای مجرب، به مشتریان خانگی، اداری و سازمانی خدمات ارائه می‌دهد"),
+         "مبل‌شو مجموعه‌ای متخصص در ارائه خدمات شست‌وشوی مبلمان، فرش و موکت در محل است که با بهره‌گیری از تجهیزات حرفه‌ای و نیروهای مجرب، به مشتریان خانگی، اداری و سازمانی خدمات ارائه می‌دهد", level="h1"),
     widget("ms-about-map", {}),
     p("مبل‌شو با بیش از ده سال سابقه در شست‌وشوی مبلمان و موکت، به مشتریان خانگی و مجموعه‌های اداری خدمات ارائه می‌دهد. خدمات ما در محل مشتری انجام می‌شود و شست‌وشوی مبلمان، صندلی و موکت را در بر می‌گیرد.",
       16, mobile={"font_size": 14}, width="100%", line_height=1.75),
