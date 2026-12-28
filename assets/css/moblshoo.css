@@ -911,3 +911,7 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-ba--rotate .ms-ba__arrows .ms-ico svg{width:8px;height:13px}
 .ms-ba--rotate .ms-ba__btn:disabled{opacity:1;color:#a89ea9}
 .ms-ba--rotate .ms-ba__card[data-initial]:not(:hover) [data-show="after"]{color:#a89ea9}
+.ms-ba__bar[hidden]{display:none!important}
+.ms .ms-table__link{color:inherit;text-decoration:none;background:linear-gradient(currentColor,currentColor) right bottom/0 1px no-repeat;transition:background-size .3s,color .2s}
+.ms-table tbody tr:hover .ms-table__link{color:#2141bc;background-size:100% 1px}
+.ms-table tbody td:has(.ms-table__link){font-size:16px}

@@ -23,6 +23,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 		$this->field( 'label_before', 'برچسب قبل', 'قبل' );
 		$this->field( 'label_after', 'برچسب بعد', 'بعد' );
 		$this->add_control( 'arrows', array( 'label' => 'فلش‌ها حتی بدون تصویر بعد', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
+		$this->add_control( 'plain', array( 'label' => 'گالری ساده (بدون نوار قبل و بعد)', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$this->add_control( 'rotate', array( 'label' => 'دکمه چرخش نمونه‌ها', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$this->end_controls_section();
 		$this->color_controls( array( 'card' => 'پس‌زمینه کنترل', 'title' => 'متن کنترل' ) );
@@ -43,7 +44,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 				echo '<span class="ms-ba__handle" role="slider" tabindex="0" aria-label="' . esc_attr( 'مقایسه قبل و بعد ' . $name ) . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>';
 			}
 				?>
-				<figcaption class="ms-ba__bar<?php echo ! $has_after && 'yes' === ( $s['arrows'] ?? '' ) ? ' ms-ba__bar--soon' : ''; ?>">
+				<figcaption<?php echo 'yes' === ( $s['plain'] ?? '' ) ? ' hidden' : ''; ?> class="ms-ba__bar<?php echo ! $has_after && 'yes' === ( $s['arrows'] ?? '' ) ? ' ms-ba__bar--soon' : ''; ?>">
 					<span class="ms-ba__label" aria-live="polite"><?php echo esc_html( $s['label_before'] ); ?></span>
 					<?php if ( $has_after || 'yes' === ( $s['arrows'] ?? '' ) ) : ?>
 					<span class="ms-ba__arrows">

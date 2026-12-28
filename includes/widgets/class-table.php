@@ -24,6 +24,7 @@ class Moblshoo_Table extends Moblshoo_Widget {
 		$this->rep_text( $r, 'name', 'خدمت' );
 		$this->rep_text( $r, 'unit', 'واحد' );
 		$this->rep_text( $r, 'price', 'قیمت' );
+		$this->rep_link( $r );
 		$this->repeater_field( 'rows', 'ردیف‌ها', $r, array( array( 'name' => 'شست‌وشوی مبلمان', 'unit' => 'هر نفر', 'price' => '۲۵۰,۰۰۰' ) ), '{{{ name }}}' );
 		$this->end_controls_section();
 		$this->color_controls( array( 'line' => 'خط‌ها', 'muted' => 'متن ردیف‌ها', 'title' => 'سرستون' ) );
@@ -46,7 +47,13 @@ class Moblshoo_Table extends Moblshoo_Widget {
 						<tr>
 							<th scope="row"><?php echo esc_html( $row['name'] ?? '' ); ?></th>
 							<td><?php echo esc_html( $row['unit'] ?? '' ); ?></td>
-							<td><?php echo esc_html( $row['price'] ?? '' ); ?></td>
+							<td><?php
+							if ( ! empty( $row['link']['url'] ) ) {
+								echo '<a class="ms-table__link" href="' . esc_url( $row['link']['url'] ) . '">' . esc_html( $row['price'] ?? '' ) . '</a>';
+							} else {
+								echo esc_html( $row['price'] ?? '' );
+							}
+							?></td>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
