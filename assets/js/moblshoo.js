@@ -86,7 +86,7 @@
 				var set = function ( value ) {
 					cut = Math.max( 0, Math.min( 100, value ) );
 					card.style.setProperty( '--cut', cut + '%' );
-					card.style.setProperty( '--k', cut );
+					card.classList.toggle( 'is-edge', cut <= 0 || cut >= 100 );
 					handle.setAttribute( 'aria-valuenow', Math.round( cut ) );
 					var after = cut > 50, text = after ? card.dataset.after : card.dataset.before;
 					if ( label.textContent !== text ) { label.textContent = text; }

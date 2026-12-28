@@ -116,16 +116,11 @@ html{scroll-behavior:smooth}
 .ms-ba__card img{-webkit-user-drag:none;pointer-events:none}
 .ms-ba__handle{position:absolute;top:0;bottom:0;left:var(--cut);width:44px;margin-left:-22px;touch-action:none;transition:left .7s cubic-bezier(.65,0,.35,1)}
 .ms-ba__handle::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:#fff;box-shadow:0 0 12px rgb(0 0 0/.35)}
-.ms-ba__handle>span{position:absolute;top:42%;left:0;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgb(0 0 0/.22);transition:scale .2s}
-.ms-ba__handle i::before,.ms-ba__handle i::after{content:"";position:absolute;top:18px;border:4px solid transparent}
-.ms-ba__handle i::before{left:9px;border-right:6px solid #0c090c}
-.ms-ba__handle i::after{right:9px;border-left:6px solid #0c090c}
-.ms-ba__card:hover .ms-ba__handle>span,.ms-ba__handle:focus-visible>span{scale:1.12}
 .ms-ba__handle:focus-visible{outline:0}
-.ms-ba__handle:focus-visible>span{outline:2px solid var(--ms-accent,#2dca87)}
-/* At either end the knob stays fully inside the card. */
-.ms-ba__handle>span{translate:calc((50 - var(--k,0)) * .44px) 0;transition:translate .7s cubic-bezier(.65,0,.35,1),scale .2s}
-.ms-ba__card.is-dragging .ms-ba__handle>span{transition:scale .2s}
+.ms-ba__handle:focus-visible::before{background:var(--ms-accent,#2dca87);width:4px}
+/* At either end there is nothing to divide, so the line is not shown. */
+.ms-ba__card.is-edge:not(.is-dragging) .ms-ba__handle::before{opacity:0}
+.ms-ba__handle::before{transition:opacity .3s .4s}
 .ms-ba__card.is-dragging .ms-ba__handle,.ms-ba__card.is-dragging>.ms-ba__after{transition:none!important}
 .ms-ba__label{transition:color .3s}
 .ms-ba__bar{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:56px;padding:0 22px;gap:22px;background:var(--ms-card,#fff);white-space:nowrap}

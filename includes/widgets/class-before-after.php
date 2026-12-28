@@ -36,7 +36,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 			$this->image( $item['before'] ?? array(), $name . ' - ' . $s['label_before'] );
 			if ( $has_after ) {
 				$this->image( $item['after'], $name . ' - ' . $s['label_after'], 'ms-ba__after' );
-				echo '<span class="ms-ba__handle" role="slider" tabindex="0" aria-label="' . esc_attr( 'مقایسه قبل و بعد ' . $name ) . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i></i></span></span>';
+				echo '<span class="ms-ba__handle" role="slider" tabindex="0" aria-label="' . esc_attr( 'مقایسه قبل و بعد ' . $name ) . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>';
 			}
 				?>
 				<figcaption class="ms-ba__bar">

@@ -31,7 +31,7 @@
 
 	function form( root ) {
 		var C = JSON.parse( root.dataset.config ), P = C.prices;
-		var stepsBox = root.querySelector( '.steps' ), view = root.querySelector( '.inner' );
+		var stepsBox = root.querySelector( '.o-steps' ), view = root.querySelector( '.o-inner' );
 		var S = { step: 0, sub: 0, services: [], device: '', seats: 5, cushion: false, cn: 0, chairs: 2, carpet: 6, moquette: 10, name: '', phone: '', address: '', offset: '', time: '', website: '', code: '', token: '', timer: 60, busy: false, error: '', done: null };
 		var tick = null, overlay = null, screen = '', shownTotal = 0, checked = '';
 
@@ -66,25 +66,25 @@
 			return '<button type="button" class="' + cls + '" data-a="' + act + '" ' + attrs + '>' + body + '</button>';
 		};
 		var stepper = function ( key ) {
-			return '<div class="stp">' + button( 'inc', 'data-k="' + key + '" data-d="1" aria-label="افزایش"', '', '+' ) + '<output>' + fa( S[ key ] ) + '</output>' + button( 'inc', 'data-k="' + key + '" data-d="-1" aria-label="کاهش"', '', '−' ) + '</div>';
+			return '<div class="o-stp">' + button( 'inc', 'data-k="' + key + '" data-d="1" aria-label="افزایش"', '', '+' ) + '<output>' + fa( S[ key ] ) + '</output>' + button( 'inc', 'data-k="' + key + '" data-d="-1" aria-label="کاهش"', '', '−' ) + '</div>';
 		};
 		var chips = function ( key, list, unit ) {
-			return '<div class="chips">' + list.map( function ( n ) { return button( 'set', 'data-k="' + key + '" data-n="' + n + '"', 'chip' + ( S[ key ] === n ? ' sel' : '' ), fa( n ) + ' ' + unit ); } ).join( '' ) + '</div>';
+			return '<div class="o-chips">' + list.map( function ( n ) { return button( 'set', 'data-k="' + key + '" data-n="' + n + '"', 'o-chip' + ( S[ key ] === n ? ' o-sel' : '' ), fa( n ) + ' ' + unit ); } ).join( '' ) + '</div>';
 		};
 		var nav = function ( back, label, act, disabled ) {
-			return '<div class="nav">' + ( back ? button( 'back', '', '', 'بازگشت' ) : '' ) + button( act, disabled || S.busy ? 'disabled' : '', 'go', ( S.busy ? 'لطفاً صبر کنید<i class="spin"></i>' : label + ic( 'chev' ) ) ) + '</div>';
+			return '<div class="o-nav">' + ( back ? button( 'back', '', '', 'بازگشت' ) : '' ) + button( act, disabled || S.busy ? 'disabled' : '', 'o-go', ( S.busy ? 'لطفاً صبر کنید<i class="o-spin"></i>' : label + ic( 'chev' ) ) ) + '</div>';
 		};
-		var error = function () { return '<div class="err" role="alert">' + esc( S.error ) + '</div>'; };
+		var error = function () { return '<div class="o-err" role="alert">' + esc( S.error ) + '</div>'; };
 		var cardHead = function ( key, amount, unit ) {
-			return '<div class="hd"><b>' + ic( key ) + SERVICES[ key ] + '</b><span>' + money( amount ) + ' / ' + unit + '</span></div>';
+			return '<div class="o-hd"><b>' + ic( key ) + SERVICES[ key ] + '</b><span>' + money( amount ) + ' / ' + unit + '</span></div>';
 		};
 		var meters = function ( key, label ) {
-			return '<div class="row">' + label + '<input class="num-in" inputmode="decimal" data-m="' + key + '" value="' + fa( S[ key ] ) + '" aria-label="' + label + '"></div>';
+			return '<div class="o-row">' + label + '<input class="o-num-in" inputmode="decimal" data-m="' + key + '" value="' + fa( S[ key ] ) + '" aria-label="' + label + '"></div>';
 		};
 
 		function summary() {
 			var row = function ( label, value, cls ) { return '<div class="' + ( cls || '' ) + '"><span>' + label + '</span><b>' + value + '</b></div>'; };
-			return '<div class="sum">' +
+			return '<div class="o-sum">' +
 				row( 'نوع خدمات :', S.services.map( function ( k ) { return SERVICES[ k ]; } ).join( '، ' ) ) +
 				( needDevice() ? row( 'دستگاه انتخابی :', DEVICES[ S.device ][ 0 ] ) : '' ) +
 				row( 'جزئیات و قیمت :', lines().map( function ( l ) { return l[ 0 ] + '<small>' + money( l[ 1 ] ) + '</small>'; } ).join( '' ) ) +
@@ -92,7 +92,7 @@
 				row( 'نام و نام خانوادگی :', esc( S.name ) ) +
 				row( 'شماره تماس :', fa( S.phone ) ) +
 				row( 'آدرس :', esc( S.address ) ) +
-				row( 'جمع کل :', money( S.done ? S.done.total : total() ), 'tot' ) + '</div>';
+				row( 'جمع کل :', money( S.done ? S.done.total : total() ), 'o-tot' ) + '</div>';
 		}
 
 		var timerHtml = function () {
@@ -101,57 +101,77 @@
 
 		function html() {
 			if ( S.done ) {
-				return '<div class="done"><i>' + ic( 'check' ) + '</i><h3 style="margin-bottom:8px">سفارش شما با شماره ' + fa( S.done.code ) + ' ثبت شد</h3><p class="sub" style="margin:0 0 28px">کارشناسان ما برای هماهنگی با شماره ' + fa( S.phone ) + ' تماس می‌گیرند.</p></div>' + summary() +
-					'<div class="nav">' + button( 'invoice', '', 'go', ic( 'clip' ) + 'دریافت فاکتور' ) + button( 'reset', '', '', 'ثبت سفارش جدید' ) + '</div>';
+				return '<div class="o-done"><i>' + ic( 'check' ) + '</i><h3 style="margin-bottom:8px">سفارش شما با شماره ' + fa( S.done.code ) + ' ثبت شد</h3><p class="o-sub" style="margin:0 0 28px">کارشناسان ما برای هماهنگی با شماره ' + fa( S.phone ) + ' تماس می‌گیرند.</p></div>' + summary() +
+					'<div class="o-nav">' + button( 'invoice', '', 'o-go', ic( 'clip' ) + 'دریافت فاکتور' ) + button( 'reset', '', '', 'ثبت سفارش جدید' ) + '</div>';
 			}
 			if ( 0 === S.step && 0 === S.sub ) {
-				return '<h3>به چه تعداد خدماتی نیاز دارید ؟</h3><div class="grid">' + Object.keys( SERVICES ).map( function ( k ) {
-					return button( 'svc', 'data-k="' + k + '" aria-pressed="' + has( k ) + '"', 'opt svc' + ( has( k ) ? ' sel' : '' ), ic( k ) + SERVICES[ k ] );
+				return '<h3>به چه تعداد خدماتی نیاز دارید ؟</h3><div class="o-grid">' + Object.keys( SERVICES ).map( function ( k ) {
+					return button( 'svc', 'data-k="' + k + '" aria-pressed="' + has( k ) + '"', 'o-opt o-svc' + ( has( k ) ? ' o-sel' : '' ), ic( k ) + SERVICES[ k ] );
 				} ).join( '' ) + '</div>' + nav( false, 'ادامه', 'next', ! S.services.length );
 			}
 			if ( 0 === S.step && 1 === S.sub ) {
-				return '<h3>شست‌وشو با چه دستگاهی انجام شود ؟</h3><div class="grid two">' + Object.keys( DEVICES ).map( function ( k ) {
-					return button( 'dev', 'data-k="' + k + '" aria-pressed="' + ( S.device === k ) + '"', 'opt tall' + ( S.device === k ? ' sel' : '' ), '<span>' + DEVICES[ k ][ 0 ] + '<small>' + DEVICES[ k ][ 1 ] + '</small></span>' );
+				return '<h3>شست‌وشو با چه دستگاهی انجام شود ؟</h3><div class="o-grid o-two">' + Object.keys( DEVICES ).map( function ( k ) {
+					return button( 'dev', 'data-k="' + k + '" aria-pressed="' + ( S.device === k ) + '"', 'o-opt o-tall' + ( S.device === k ? ' o-sel' : '' ), '<span>' + DEVICES[ k ][ 0 ] + '<small>' + DEVICES[ k ][ 1 ] + '</small></span>' );
 				} ).join( '' ) + '</div>' + nav( true, 'ادامه', 'next', ! S.device );
 			}
 			if ( 0 === S.step ) {
 				var h = '<h3>تعداد و متراژ را مشخص کنید</h3>';
 				if ( has( 'sofa' ) ) {
-					h += '<div class="card">' + cardHead( 'sofa', price( 'sofa' ), 'هر نفر' ) + '<div class="row">تعداد نفرات مبلمان ' + stepper( 'seats' ) + '</div>' + chips( 'seats', [ 3, 5, 7, 9, 11 ], 'نفره' ) +
-						'<div class="extra"><label><input type="checkbox" data-a="cushion" ' + ( S.cushion ? 'checked' : '' ) + '>مبلمان من تشک و کوسن هم دارد، شست‌وشو شود</label><span>' + money( price( 'cushion' ) ) + ' / هر دست</span></div>' +
-						( S.cushion ? '<div class="row" style="margin-top:14px"><span>تعداد تشک و کوسن (انتخاب الزامی)</span>' + stepper( 'cn' ) + '</div>' + chips( 'cn', [ 1, 2, 3, 4, 5, 6 ], 'عدد' ) : '' ) + '</div>';
+					h += '<div class="o-card">' + cardHead( 'sofa', price( 'sofa' ), 'هر نفر' ) + '<div class="o-row">تعداد نفرات مبلمان ' + stepper( 'seats' ) + '</div>' + chips( 'seats', [ 3, 5, 7, 9, 11 ], 'نفره' ) +
+						'<div class="o-extra"><label><input type="checkbox" data-a="cushion" ' + ( S.cushion ? 'checked' : '' ) + '>مبلمان من تشک و کوسن هم دارد، شست‌وشو شود</label><span>' + money( price( 'cushion' ) ) + ' / هر دست</span></div>' +
+						( S.cushion ? '<div class="o-row" style="margin-top:14px"><span>تعداد تشک و کوسن (انتخاب الزامی)</span>' + stepper( 'cn' ) + '</div>' + chips( 'cn', [ 1, 2, 3, 4, 5, 6 ], 'عدد' ) : '' ) + '</div>';
 				}
-				if ( has( 'chair' ) ) { h += '<div class="card">' + cardHead( 'chair', price( 'chair' ), 'هر عدد' ) + '<div class="row">تعداد نفرات ' + stepper( 'chairs' ) + '</div>' + chips( 'chairs', [ 2, 4, 6, 8, 10, 12 ], 'نفره' ) + '</div>'; }
-				if ( has( 'carpet' ) ) { h += '<div class="card">' + cardHead( 'carpet', price( 'carpet' ), 'هر متر' ) + meters( 'carpet', 'متراژ فرش (متر مربع)' ) + '</div>'; }
-				if ( has( 'moquette' ) ) { h += '<div class="card">' + cardHead( 'moquette', P.moquette, 'هر متر' ) + meters( 'moquette', 'متراژ موکت (متر مربع)' ) + '</div>'; }
-				return h + '<div class="total">جمع کل : <b class="tot-live">' + money( total() ) + '</b></div>' +
-					( needCushion() ? '<div class="err">لطفاً تعداد تشک و کوسن را انتخاب کنید.</div>' : '' ) + nav( true, 'ثبت و تکمیل اطلاعات', 'next', needCushion() );
+				if ( has( 'chair' ) ) { h += '<div class="o-card">' + cardHead( 'chair', price( 'chair' ), 'هر عدد' ) + '<div class="o-row">تعداد نفرات ' + stepper( 'chairs' ) + '</div>' + chips( 'chairs', [ 2, 4, 6, 8, 10, 12 ], 'نفره' ) + '</div>'; }
+				if ( has( 'carpet' ) ) { h += '<div class="o-card">' + cardHead( 'carpet', price( 'carpet' ), 'هر متر' ) + meters( 'carpet', 'متراژ فرش (متر مربع)' ) + '</div>'; }
+				if ( has( 'moquette' ) ) { h += '<div class="o-card">' + cardHead( 'moquette', P.moquette, 'هر متر' ) + meters( 'moquette', 'متراژ موکت (متر مربع)' ) + '</div>'; }
+				return h + '<div class="o-total">جمع کل : <b class="o-tot-live">' + money( total() ) + '</b></div>' +
+					( needCushion() ? '<div class="o-err">لطفاً تعداد تشک و کوسن را انتخاب کنید.</div>' : '' ) + nav( true, 'ثبت و تکمیل اطلاعات', 'next', needCushion() );
 			}
 			if ( 1 === S.step ) {
 				var option = function ( value, label, selected ) { return '<option value="' + esc( value ) + '"' + ( selected ? ' selected' : '' ) + '>' + esc( label ) + '</option>'; };
-				return '<h3>اطلاعات تماس و موقعیت مکانی خود را وارد کنید</h3><div class="form">' +
-					'<input class="f" data-f="name" placeholder="نام و نام خانوادگی *" aria-label="نام و نام خانوادگی" value="' + esc( S.name ) + '" autocomplete="name">' +
-					'<input class="f" data-f="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="شماره تماس *" aria-label="شماره تماس" value="' + fa( S.phone ) + '" autocomplete="tel">' +
-					'<div class="dt"><select class="f" required data-f="offset" aria-label="تاریخ"><option value="" disabled hidden' + ( S.offset ? '' : ' selected' ) + '>تاریخ *</option>' + days.map( function ( d, n ) { return option( n + 1, d, +S.offset === n + 1 ); } ).join( '' ) + '</select>' +
-					'<select class="f" required data-f="time" aria-label="ساعت"><option value="" disabled hidden' + ( S.time ? '' : ' selected' ) + '>ساعت *</option>' + C.slots.map( function ( t ) { return option( t, t, S.time === t ); } ).join( '' ) + '</select></div>' +
-					'<input class="f full" data-f="address" placeholder="آدرس کامل خود را بنویسید *" aria-label="آدرس" value="' + esc( S.address ) + '" autocomplete="street-address">' +
-					'<label class="hp" aria-hidden="true">وب‌سایت<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' + error() + nav( true, 'ارسال کد تایید', 'send' );
+				return '<h3>اطلاعات تماس و موقعیت مکانی خود را وارد کنید</h3><div class="o-form">' +
+					'<input class="o-f" data-f="name" placeholder="نام و نام خانوادگی *" aria-label="نام و نام خانوادگی" value="' + esc( S.name ) + '" autocomplete="name">' +
+					'<input class="o-f" data-f="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="شماره تماس *" aria-label="شماره تماس" value="' + fa( S.phone ) + '" autocomplete="tel">' +
+					'<div class="o-dt"><select class="o-f" required data-f="offset" aria-label="تاریخ"><option value="" disabled hidden' + ( S.offset ? '' : ' selected' ) + '>تاریخ *</option>' + days.map( function ( d, n ) { return option( n + 1, d, +S.offset === n + 1 ); } ).join( '' ) + '</select>' +
+					'<select class="o-f" required data-f="time" aria-label="ساعت"><option value="" disabled hidden' + ( S.time ? '' : ' selected' ) + '>ساعت *</option>' + C.slots.map( function ( t ) { return option( t, t, S.time === t ); } ).join( '' ) + '</select></div>' +
+					'<input class="o-f o-full" data-f="address" placeholder="آدرس کامل خود را بنویسید *" aria-label="آدرس" value="' + esc( S.address ) + '" autocomplete="street-address">' +
+					'<label class="o-hp" aria-hidden="true">وب‌سایت<input data-f="website" tabindex="-1" autocomplete="off"></label></div>' + error() + nav( true, 'ارسال کد تایید', 'send' );
 			}
 			if ( 2 === S.step ) {
-				return '<h3>تایید شماره موبایل</h3><p class="sub">کد ارسال شده به شماره <b>' + fa( S.phone ) + '</b>' + button( 'back', 'aria-label="ویرایش شماره"', '', ic( 'edit' ) ) + ' را در زیر وارد کنید</p>' +
-					'<div class="otp">' + [ 0, 1, 2, 3, 4 ].map( function ( n ) { return '<input maxlength="5" inputmode="numeric" autocomplete="' + ( n ? 'off' : 'one-time-code' ) + '" data-i="' + n + '" value="' + ( S.code[ n ] ? fa( S.code[ n ] ) : '' ) + '" aria-label="رقم ' + fa( n + 1 ) + '">'; } ).join( '' ) + '</div>' +
-					'<p class="timer">' + timerHtml() + '</p>' + ( C.sms ? '' : '<p class="timer">نسخه آزمایشی: پیامکی ارسال نمی‌شود و هر کد ۵ رقمی پذیرفته می‌شود.</p>' ) + error() + nav( true, 'تایید کد و ادامه', 'verify' );
+				return '<h3>تایید شماره موبایل</h3><p class="o-sub">کد ارسال شده به شماره <b>' + fa( S.phone ) + '</b>' + button( 'back', 'aria-label="ویرایش شماره"', '', ic( 'edit' ) ) + ' را در زیر وارد کنید</p>' +
+					'<div class="o-otp">' + [ 0, 1, 2, 3, 4 ].map( function ( n ) { return '<input maxlength="5" inputmode="numeric" autocomplete="' + ( n ? 'off' : 'one-time-code' ) + '" data-i="' + n + '" value="' + ( S.code[ n ] ? fa( S.code[ n ] ) : '' ) + '" aria-label="رقم ' + fa( n + 1 ) + '">'; } ).join( '' ) + '</div>' +
+					'<p class="o-timer">' + timerHtml() + '</p>' + ( C.sms ? '' : '<p class="o-timer">نسخه آزمایشی: پیامکی ارسال نمی‌شود و هر کد ۵ رقمی پذیرفته می‌شود.</p>' ) + error() + nav( true, 'تایید کد و ادامه', 'verify' );
 			}
 			return '<h3>اطلاعات را بررسی و ثبت نهایی را انجام دهید</h3>' + summary() + error() + nav( true, 'ثبت نهایی', 'submit' );
 		}
 
 		// The step headers are built once so that their progress lines can move smoothly.
 		stepsBox.innerHTML = STEPS.map( function ( s, n ) {
-			return '<div class="st"><div class="num">' + fa( n + 1 ) + '</div><div class="lb"><span class="mark"></span><span>' + ( 0 === n ? '۱ . ' : '' ) + s[ 0 ] + '</span></div><div class="bar"><i></i></div></div>';
+			return '<div class="o-st"><div class="o-num">' + fa( n + 1 ) + '</div><div class="o-lb"><span class="o-mark"></span><span>' + ( 0 === n ? '۱ . ' : '' ) + s[ 0 ] + '</span></div><div class="o-bar"><i></i></div></div>';
 		} ).join( '' );
 
+		/** Makes the children of `from` match those of `to`, keeping the elements that stay. */
+		function morph( from, to ) {
+			var old = Array.prototype.slice.call( from.childNodes ), fresh = Array.prototype.slice.call( to.childNodes );
+			fresh.forEach( function ( b, n ) {
+				var a = old[ n ];
+				if ( ! a ) { from.appendChild( b ); return; }
+				if ( a.nodeName !== b.nodeName ) { from.replaceChild( b, a ); return; }
+				if ( 1 !== a.nodeType ) { if ( a.nodeValue !== b.nodeValue ) { a.nodeValue = b.nodeValue; } return; }
+				Array.prototype.slice.call( a.attributes ).forEach( function ( at ) { if ( ! b.hasAttribute( at.name ) ) { a.removeAttribute( at.name ); } } );
+				Array.prototype.slice.call( b.attributes ).forEach( function ( at ) { if ( a.getAttribute( at.name ) !== at.value ) { a.setAttribute( at.name, at.value ); } } );
+				if ( 'INPUT' === a.nodeName ) {
+					a.checked = b.hasAttribute( 'checked' );
+					if ( 'checkbox' !== a.type ) { a.value = b.getAttribute( 'value' ) || ''; }
+				}
+				if ( a.classList.contains( 'o-tot-live' ) ) { return; } // countTotal() owns this text.
+				morph( a, b );
+			} );
+			old.slice( fresh.length ).forEach( function ( a ) { from.removeChild( a ); } );
+		}
+
 		function countTotal() {
-			var el = view.querySelector( '.tot-live' );
+			var el = view.querySelector( '.o-tot-live' );
 			if ( ! el ) { return; }
 			var from = shownTotal || total(), to = total(), start = null;
 			shownTotal = to;
@@ -168,20 +188,26 @@
 		function render() {
 			Array.prototype.forEach.call( stepsBox.children, function ( box, n ) {
 				var done = !! S.done || n < S.step, on = ! S.done && n === S.step;
-				box.className = 'st' + ( on ? ' on' : '' ) + ( done ? ' dn' : '' );
-				box.querySelector( '.mark' ).innerHTML = ic( done ? 'ok' : STEPS[ n ][ 1 ] );
-				box.querySelector( '.bar i' ).style.width = ( done ? 100 : on ? ( 0 === n ? ( S.sub + 1 ) * 33.3 : 55 ) : 0 ) + '%';
+				box.className = 'o-st' + ( on ? ' o-on' : '' ) + ( done ? ' o-dn' : '' );
+				var mark = box.querySelector( '.o-mark' ), name = done ? 'ok' : STEPS[ n ][ 1 ];
+				if ( mark.dataset.icon !== name ) { mark.dataset.icon = name; mark.innerHTML = ic( name ); }
+				box.querySelector( '.o-bar i' ).style.width = ( done ? 100 : on ? ( 0 === n ? ( S.sub + 1 ) * 33.3 : 55 ) : 0 ) + '%';
 			} );
 			// Keep the keyboard focus on the same control when a screen is redrawn.
 			var active = view.contains( document.activeElement ) ? document.activeElement.dataset : null;
 			var key = [ S.step, S.sub, !! S.done ].join( '.' ), changed = key !== screen;
 			screen = key;
-			view.innerHTML = html();
+			view.classList.remove( 'ms-enter' );
 			if ( changed ) {
-				view.classList.remove( 'ms-enter' );
+				view.innerHTML = html();
 				void view.offsetWidth;
 				view.classList.add( 'ms-enter' );
-			} else if ( active && active.a ) {
+			} else {
+				var next = view.cloneNode( false );
+				next.innerHTML = html();
+				morph( view, next );
+			}
+			if ( ! changed && active && active.a && ! view.contains( document.activeElement ) ) {
 				var same = view.querySelector( '[data-a="' + active.a + '"]' + [ 'k', 'n', 'd' ].map( function ( k ) { return active[ k ] ? '[data-' + k + '="' + active[ k ] + '"]' : ''; } ).join( '' ) );
 				if ( same ) { same.focus( { preventScroll: true } ); }
 			}
@@ -194,7 +220,7 @@
 			S.timer = 60;
 			tick = setInterval( function () {
 				S.timer = Math.max( 0, S.timer - 1 );
-				var el = view.querySelector( '.timer' );
+				var el = view.querySelector( '.o-timer' );
 				if ( el && 2 === S.step ) { el.innerHTML = timerHtml(); }
 				if ( ! S.timer ) { stopTimer(); }
 			}, 1000 );
@@ -210,14 +236,14 @@
 			if ( 2 !== step ) { stopTimer(); }
 			render();
 			reveal();
-			var first = 2 === step && view.querySelector( '.otp input' );
+			var first = 2 === step && view.querySelector( '.o-otp input' );
 			if ( first ) { first.focus( { preventScroll: true } ); }
 		}
 		function fail( message ) {
 			S.error = message;
 			render();
-			var box = view.querySelector( '.err' );
-			if ( box ) { box.classList.add( 'shake' ); }
+			var box = view.querySelector( '.o-err' );
+			if ( box ) { box.classList.add( 'o-shake' ); }
 		}
 
 		function api( route, body, done ) {
@@ -232,7 +258,7 @@
 					S.busy = false;
 					if ( 'verify' === route ) { S.code = ''; }
 					fail( /[آ-ی]/.test( e.message ) ? e.message : 'ارتباط برقرار نشد. دوباره تلاش کنید.' );
-					var first = 'verify' === route && view.querySelector( '.otp input' );
+					var first = 'verify' === route && view.querySelector( '.o-otp input' );
 					if ( first ) { first.focus( { preventScroll: true } ); }
 				} );
 		}
@@ -250,8 +276,8 @@
 			overlay = document.createElement( 'div' );
 			overlay.className = 'ms ms-order ms-inv';
 			overlay.dir = 'rtl';
-			overlay.innerHTML = '<div class="ovc" role="dialog" aria-label="فاکتور"><h3 style="margin-bottom:4px">فاکتور سفارش</h3><p class="sub" style="margin:0 0 20px">شماره: ' + fa( S.done.code ) + ' · تاریخ: ' + today + '</p>' + summary() +
-				'<div class="nav" style="margin-top:20px">' + button( 'print', '', 'go', 'چاپ / ذخیره PDF' ) + button( 'close', '', '', 'بستن' ) + '</div></div>';
+			overlay.innerHTML = '<div class="o-ovc" role="dialog" aria-label="فاکتور"><h3 style="margin-bottom:4px">فاکتور سفارش</h3><p class="o-sub" style="margin:0 0 20px">شماره: ' + fa( S.done.code ) + ' · تاریخ: ' + today + '</p>' + summary() +
+				'<div class="o-nav" style="margin-top:20px">' + button( 'print', '', 'o-go', 'چاپ / ذخیره PDF' ) + button( 'close', '', '', 'بستن' ) + '</div></div>';
 			overlay.addEventListener( 'click', function ( e ) {
 				var el = e.target.closest( '[data-a]' );
 				if ( el && 'print' === el.dataset.a ) { document.body.classList.add( 'ms-printing' ); window.print(); }
@@ -310,9 +336,9 @@
 			} else if ( d.m ) {
 				var n = parseFloat( en( t.value ) );
 				S[ d.m ] = isNaN( n ) || n < 1 ? 1 : Math.min( 10000, Math.round( n * 10 ) / 10 );
-				view.querySelector( '.tot-live' ).textContent = money( total() );
+				view.querySelector( '.o-tot-live' ).textContent = money( total() );
 			} else if ( undefined !== d.i ) {
-				var boxes = view.querySelectorAll( '.otp input' ), digits = en( t.value ).replace( /\D/g, '' );
+				var boxes = view.querySelectorAll( '.o-otp input' ), digits = en( t.value ).replace( /\D/g, '' );
 				// A whole code (paste or the keyboard's SMS suggestion) fills every box.
 				var at = digits.length >= 5 ? 0 : +d.i;
 				if ( digits.length < 5 ) { digits = digits.slice( -1 ); }
@@ -327,7 +353,7 @@
 			var t = e.target;
 			if ( 'Enter' === e.key && 'INPUT' === t.tagName && 'checkbox' !== t.type ) {
 				e.preventDefault();
-				var main = view.querySelector( '.nav .go' );
+				var main = view.querySelector( '.o-nav .o-go' );
 				if ( main && ! main.disabled ) { main.click(); }
 			}
 			if ( undefined !== t.dataset.i && 'Backspace' === e.key && ! t.value && t.previousElementSibling ) { t.previousElementSibling.focus(); }

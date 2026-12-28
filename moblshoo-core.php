@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Moblshoo Core
  * Description: ویجت‌های اختصاصی المنتور برای سایت مبل شو.
- * Version: 0.4.0
+ * Version: 0.4.1
  * Requires PHP: 7.4
  * Requires Plugins: elementor
  * Text Domain: moblshoo
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOBLSHOO_VER', '0.4.0' );
+define( 'MOBLSHOO_VER', '0.4.1' );
 define( 'MOBLSHOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOBLSHOO_URL', plugin_dir_url( __FILE__ ) );
 

@@ -58,8 +58,8 @@ class Moblshoo_Order extends Moblshoo_Widget {
 		);
 		?>
 		<div class="ms ms-order" data-config="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
-			<div class="steps"></div>
-			<div class="panel"><div class="inner"><noscript>برای ثبت سفارش، جاوااسکریپت مرورگر را روشن کنید یا تلفنی تماس بگیرید.</noscript></div></div>
+			<div class="o-steps"></div>
+			<div class="o-panel"><div class="o-inner"><noscript>برای ثبت سفارش، جاوااسکریپت مرورگر را روشن کنید یا تلفنی تماس بگیرید.</noscript></div></div>
 		</div>
 		<?php
 	}
