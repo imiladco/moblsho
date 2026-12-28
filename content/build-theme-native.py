@@ -52,14 +52,14 @@ bar = section([wrap([
 header = [box([topbar, bar], {"flex_direction": "column", "width": "100%"}, tag="header", title="سربرگ")]
 
 # ---------------------------------------------------------------- footer: call banner
-def tile(ico, w, side, top, start, deg, bg, color):
+def tile(ico, w, side, top, start, deg, bg, color, tablet_start):
     transform = T("transform", {"transform-functions": T("transform-functions", [
         T("transform-rotate", {"x": T("size", {"size": 0, "unit": "deg"}), "y": T("size", {"size": 0, "unit": "deg"}),
                                "z": T("size", {"size": deg, "unit": "deg"})})])})
     return fx(box([icon(ico, side, color=color)],
                {"position": "absolute", "width": w, "height": w, "inset_block_start": top, "inset_inline_end": start,
                 "background": bg, "align_items": "center", "justify_content": "center", "transform": transform},
-               mobile={"display": "none"}, title="تزیین"), "ms-fx-drift", *(["ms-fx-drift-2"] if bg == WHITE else []))
+               tablet={"inset_inline_end": tablet_start}, mobile={"display": "none"}, title="تزیین"), "ms-fx-drift", *(["ms-fx-drift-2"] if bg == WHITE else []))
 
 
 def gradient(angle, stops):
@@ -100,7 +100,7 @@ copy = box([
 ], {"flex_direction": "column", "align_items": "flex-start", "gap": 6, "padding": [40, 64, 40, 0]},
     tablet={"padding": [32, 32, 32, 0]}, mobile={"align_items": "center", "text_align": "center", "padding": [24, 0, 0, 0]}, title="متن بنر")
 
-art = box([tile("help", 66, 25, 92, 280, -12, WHITE, GREEN), tile("chat", 92, 29, -20, 130, 24, INK, WHITE), card],
+art = box([tile("help", 66, 25, 97, 223, -12, WHITE, GREEN, 151), tile("chat", 92, 29, -1, 336, 24, INK, WHITE, 264), card],
           {"position": "relative", "width": 640, "align_self": "stretch"}, tablet={"width": 400},
           mobile={"width": "100%", "justify_content": "center"}, title="تصویر بنر")
 
@@ -174,6 +174,6 @@ footer = [box([cta, cols, bottom], {"flex_direction": "column", "width": "100%",
 # the contact and badge columns, the banner and the brand block rise into view like the other columns
 for e in cols["elements"][0]["elements"][2:]:
     fx(e, "ms-fx-rise")
-fx(cta["elements"][0], "ms-fx-rise")
+fx(cta["elements"][0], "ms-fx-rise", "ms-cta-wedge")
 fx(brand, "ms-fx-rise")
 json.dump({"header": header, "footer": footer}, sys.stdout, ensure_ascii=False)
