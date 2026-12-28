@@ -1,13 +1,17 @@
-// Collects every image (original file) and icon (SVG) in the selection, or the whole page.
+// Lists images, icons and objects of a page; exports the ticked ones in the chosen format.
 var ICON_MAX = 160;
 var VECTOR = ['VECTOR', 'BOOLEAN_OPERATION', 'STAR', 'POLYGON', 'LINE', 'ELLIPSE'];
-var BOX = ['FRAME', 'GROUP', 'COMPONENT', 'INSTANCE'];
+var BOX = ['FRAME', 'GROUP', 'COMPONENT', 'INSTANCE', 'COMPONENT_SET'];
+var items = new Map(); // id -> { node, hash }
+var run = 0;           // a newer scan cancels the thumbnails of an older one
 
-function hasImage(node) {
-  return Array.isArray(node.fills) && node.fills.some(function (f) { return f.type === 'IMAGE' && f.imageHash; });
+function imageHash(node) {
+  if (!Array.isArray(node.fills)) return null;
+  var fill = node.fills.filter(function (f) { return f.type === 'IMAGE' && f.imageHash; })[0];
+  return fill ? fill.imageHash : null;
 }
 function isArtOnly(node) {
-  if (node.type === 'TEXT' || hasImage(node)) return false;
+  if (node.type === 'TEXT' || imageHash(node)) return false;
   return !node.children || node.children.every(isArtOnly);
 }
 function hasVector(node) {
@@ -15,55 +19,74 @@ function hasVector(node) {
 }
 function isIcon(node) {
   if (node.width > ICON_MAX || node.height > ICON_MAX) return false;
-  if (VECTOR.indexOf(node.type) > -1) return !hasImage(node);
+  if (VECTOR.indexOf(node.type) > -1) return !imageHash(node);
   return BOX.indexOf(node.type) > -1 && isArtOnly(node) && hasVector(node);
 }
-function collect(node, images, icons) {
-  if (Array.isArray(node.fills)) {
-    node.fills.forEach(function (f) {
-      if (f.type === 'IMAGE' && f.imageHash && !images.has(f.imageHash)) images.set(f.imageHash, node.name);
-    });
+function collect(node, depth, hidden, out, seen) {
+  hidden = hidden || node.visible === false;
+  var hash = imageHash(node);
+  if (hash && !seen.has(hash)) { seen.add(hash); out.push({ node: node, hash: hash, type: 'image', hidden: hidden }); }
+  if (isIcon(node)) {
+    var sign = node.name + '|' + Math.round(node.width) + 'x' + Math.round(node.height);
+    if (!seen.has(sign)) { seen.add(sign); out.push({ node: node, type: 'icon', hidden: hidden }); }
+    return;
   }
-  if (isIcon(node)) { icons.push(node); return; }
-  if (node.children) node.children.forEach(function (child) { collect(child, images, icons); });
-}
-function extension(b) {
-  if (b[0] === 0x89) return 'png';
-  if (b[0] === 0xff) return 'jpg';
-  if (b[0] === 0x47) return 'gif';
-  return 'webp';
-}
-function unique(used, folder, name, ext) {
-  var base = (name || 'asset').replace(/[\\/:*?"<>|\n]+/g, '-').trim().slice(0, 60) || 'asset';
-  var path = folder + '/' + base + '.' + ext;
-  for (var i = 2; used.has(path); i++) path = folder + '/' + base + '-' + i + '.' + ext;
-  used.add(path);
-  return path;
+  // Objects: the artboards, their sections and the blocks inside them.
+  if (depth <= 2 && BOX.indexOf(node.type) > -1 && !hash) out.push({ node: node, type: 'object', hidden: hidden });
+  if (node.children) node.children.forEach(function (c) { collect(c, depth + 1, hidden, out, seen); });
 }
 
-async function run() {
-  var roots = figma.currentPage.selection.length ? figma.currentPage.selection : figma.currentPage.children;
-  var images = new Map(), icons = [], used = new Set(), seen = new Set(), files = [], failed = 0;
-  roots.forEach(function (node) { collect(node, images, icons); });
-
-  for (var [hash, name] of images) {
+async function scan(pageId, onlySelection) {
+  var token = ++run;
+  var page = figma.root.children.filter(function (p) { return p.id === pageId; })[0] || figma.currentPage;
+  await page.loadAsync();
+  if (page !== figma.currentPage) await figma.setCurrentPageAsync(page);
+  var roots = onlySelection && page.selection.length ? page.selection : page.children;
+  var found = [], seen = new Set();
+  roots.forEach(function (n) { collect(n, 0, false, found, seen); });
+  items = new Map();
+  figma.ui.postMessage({ type: 'list', page: page.name, items: found.map(function (f, i) {
+    items.set(String(i), f);
+    return { id: String(i), name: f.node.name, kind: f.type, hidden: f.hidden, w: Math.round(f.node.width), h: Math.round(f.node.height) };
+  }) });
+  for (var [id, f] of items) {
+    if (token !== run) return;
     try {
-      var bytes = await figma.getImageByHash(hash).getBytesAsync();
-      files.push({ name: unique(used, 'images', name, extension(bytes)), bytes: bytes });
-    } catch (e) { failed++; }
+      var bytes = f.hidden && f.hash
+        ? await figma.getImageByHash(f.hash).getBytesAsync()
+        : await f.node.exportAsync({ format: 'PNG', constraint: { type: f.node.width > f.node.height ? 'WIDTH' : 'HEIGHT', value: 80 } });
+      if (token !== run) return;
+      figma.ui.postMessage({ type: 'thumb', id: id, bytes: bytes });
+    } catch (e) { /* hidden or empty layers have no preview */ }
   }
-  for (var node of icons) {
-    try {
-      var svg = await node.exportAsync({ format: 'SVG' });
-      var key = String.fromCharCode.apply(null, svg.slice(0, 20000)) + svg.length;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      files.push({ name: unique(used, 'icons', node.name, 'svg'), bytes: svg });
-    } catch (e) { failed++; }
-  }
-
-  if (!files.length) return figma.closePlugin('عکس یا آیکونی پیدا نشد.');
-  figma.showUI(__html__, { width: 300, height: 120 });
-  figma.ui.postMessage({ files: files, failed: failed, title: figma.currentPage.name });
 }
-run().catch(function (e) { figma.closePlugin('خطا: ' + e.message); });
+
+async function exportItems(list) {
+  var failed = [];
+  for (var i = 0; i < list.length; i++) {
+    var want = list[i], f = items.get(want.id);
+    try {
+      var bytes;
+      if (want.format === 'ORIGINAL') {
+        bytes = await figma.getImageByHash(f.hash).getBytesAsync();
+      } else if (want.format === 'SVG' || want.format === 'PDF') {
+        bytes = await f.node.exportAsync({ format: want.format });
+      } else {
+        // WEBP is encoded in the window from a PNG render.
+        bytes = await f.node.exportAsync({ format: want.format === 'JPG' ? 'JPG' : 'PNG', constraint: { type: 'SCALE', value: want.scale } });
+      }
+      figma.ui.postMessage({ type: 'file', name: want.name, format: want.format, scale: want.scale, bytes: bytes });
+    } catch (e) { failed.push(want.name); }
+  }
+  figma.ui.postMessage({ type: 'done', failed: failed });
+}
+
+figma.showUI(__html__, { width: 620, height: 640 });
+figma.ui.onmessage = function (msg) {
+  var job = msg.type === 'scan' ? scan(msg.page, msg.selection)
+    : msg.type === 'export' ? exportItems(msg.items) : null;
+  if (msg.type === 'ready') {
+    figma.ui.postMessage({ type: 'pages', current: figma.currentPage.id, pages: figma.root.children.map(function (p) { return { id: p.id, name: p.name }; }) });
+  }
+  if (job) job.catch(function (e) { figma.ui.postMessage({ type: 'error', text: e.message }); });
+};

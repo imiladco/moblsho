@@ -1,6 +1,32 @@
-<body dir="rtl" style="font:13px sans-serif;padding:12px;text-align:center">
-<p id="info">در حال آماده‌سازی…</p>
-<a id="link" style="display:none">دانلود دوباره</a>
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:12px/1.6 sans-serif;color:#1a1a1a;display:flex;flex-direction:column;height:100vh;direction:rtl}
+header,footer{padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{border-bottom:1px solid #e5e5e5}footer{border-top:1px solid #e5e5e5}
+select,input[type=text],input[type=search],button{font:inherit;border:1px solid #ccc;border-radius:6px;padding:4px 8px;background:#fff}
+button{cursor:pointer}button.primary{background:#0d6efd;border-color:#0d6efd;color:#fff;font-weight:700}button:disabled{opacity:.5;cursor:default}
+#list{flex:1;overflow:auto;padding:4px 12px}
+.row{display:grid;grid-template-columns:18px 56px 1fr 92px 58px;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f0}
+.pic{width:56px;height:48px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/10px 10px;border-radius:4px;overflow:hidden}
+.pic img{max-width:100%;max-height:100%}
+.meta input{width:100%;direction:auto}.meta small{color:#888}
+#status{margin-inline-start:auto;color:#666}
+</style>
+<header>
+  <label>صفحه <select id="page"></select></label>
+  <label><input type="checkbox" id="selection"> فقط انتخاب‌شده</label>
+  <select id="kind"><option value="">همه</option><option value="image" selected>تصاویر</option><option value="icon">آیکون‌ها</option><option value="object">آبجکت‌ها</option></select>
+  <input type="search" id="search" placeholder="جستجوی نام">
+  <button id="refresh">لیست کن</button>
+</header>
+<div id="list"></div>
+<footer>
+  <label><input type="checkbox" id="all"> انتخاب همه</label>
+  <label>فرمت انتخاب‌شده‌ها <select id="bulkFormat"><option value="">—</option></select></label>
+  <label>اندازه <select id="bulkScale"><option value="">—</option></select></label>
+  <span id="status"></span>
+  <button class="primary" id="export" disabled>خروجی ZIP</button>
+</footer>
 <script>
 // Minimal ZIP writer (stored, UTF-8 names); images are already compressed.
 var table = new Uint32Array(256).map(function (_, n) {
@@ -32,13 +58,131 @@ function zip(files) {
   var end = record([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [offset, 4], [0, 2]]);
   return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
 }
-onmessage = function (event) {
-  var msg = event.data.pluginMessage;
-  var link = document.getElementById('link');
-  link.href = URL.createObjectURL(zip(msg.files));
-  link.download = (msg.title || 'assets') + '.zip';
-  link.style.display = 'inline';
-  link.click();
-  document.getElementById('info').textContent = msg.files.length + ' فایل آماده شد' + (msg.failed ? '، ' + msg.failed + ' مورد خروجی نداد' : '');
+
+var $ = function (id) { return document.getElementById(id); };
+var send = function (m) { parent.postMessage({ pluginMessage: m }, '*'); };
+var rows = [], files = [], used = new Set(), title = 'assets', queue = Promise.resolve();
+var FORMATS = ['ORIGINAL', 'PNG', 'JPG', 'WEBP', 'SVG', 'PDF'], SCALES = [1, 2, 3, 4];
+var LABEL = { ORIGINAL: 'فایل اصلی' }, KIND = { image: 'تصویر', icon: 'آیکون', object: 'آبجکت' };
+
+function options(select, values, label) {
+  values.forEach(function (v) {
+    var o = document.createElement('option'); o.value = v; o.textContent = label(v); select.appendChild(o);
+  });
+}
+options($('bulkFormat'), FORMATS, function (f) { return LABEL[f] || f; });
+options($('bulkScale'), SCALES, function (s) { return s + 'x'; });
+
+function syncScale(row) { row.scale.disabled = ['PNG', 'JPG', 'WEBP'].indexOf(row.format.value) < 0; }
+function shown() {
+  var kind = $('kind').value, q = $('search').value.toLowerCase();
+  return rows.filter(function (r) {
+    var ok = (!kind || r.item.kind === kind) && r.name.value.toLowerCase().indexOf(q) > -1;
+    r.el.style.display = ok ? '' : 'none';
+    return ok;
+  });
+}
+function count() {
+  var n = rows.filter(function (r) { return r.check.checked; }).length;
+  $('export').disabled = !n;
+  $('status').textContent = n + ' از ' + rows.length + ' انتخاب شده';
+}
+function addRow(item) {
+  var el = document.createElement('div');
+  el.className = 'row';
+  el.innerHTML = '<input type="checkbox"><div class="pic"></div><div class="meta"><input type="text"><small></small></div><select></select><select></select>';
+  var i = el.querySelectorAll('input'), s = el.querySelectorAll('select');
+  var row = { item: item, el: el, check: i[0], name: i[1], format: s[0], scale: s[1], pic: el.querySelector('.pic') };
+  row.name.value = item.name;
+  el.querySelector('small').textContent = KIND[item.kind] + ' · ' + item.w + '×' + item.h + (item.hidden ? ' · لایه مخفی' : '');
+  var formats = FORMATS.filter(function (f) { return f !== 'ORIGINAL' || item.kind === 'image'; });
+  options(row.format, formats, function (f) { return LABEL[f] || f; });
+  options(row.scale, SCALES, function (v) { return v + 'x'; });
+  row.format.value = item.kind === 'image' ? 'ORIGINAL' : item.kind === 'icon' ? 'SVG' : 'PNG';
+  row.format.onchange = function () { syncScale(row); };
+  row.check.onchange = count;
+  syncScale(row);
+  $('list').appendChild(el);
+  rows.push(row);
+}
+function scan() {
+  $('status').textContent = 'در حال بررسی…';
+  send({ type: 'scan', page: $('page').value, selection: $('selection').checked });
+}
+$('refresh').onclick = $('page').onchange = $('selection').onchange = scan;
+$('kind').onchange = $('search').oninput = function () { shown(); $('all').checked = false; };
+$('all').onchange = function () { shown().forEach(function (r) { r.check.checked = $('all').checked; }); count(); };
+['bulkFormat', 'bulkScale'].forEach(function (id) {
+  $(id).onchange = function () {
+    var key = id === 'bulkFormat' ? 'format' : 'scale', value = this.value;
+    rows.forEach(function (r) {
+      var allowed = Array.prototype.some.call(r[key].options, function (o) { return o.value === value; });
+      if (r.check.checked && allowed) { r[key].value = value; syncScale(r); }
+    });
+    this.value = '';
+  };
+});
+$('export').onclick = function () {
+  files = []; used = new Set();
+  this.disabled = true;
+  $('status').textContent = 'در حال خروجی…';
+  send({ type: 'export', items: rows.filter(function (r) { return r.check.checked; }).map(function (r) {
+    return { id: r.item.id, name: r.name.value, format: r.format.value, scale: +r.scale.value };
+  }) });
 };
+
+function extension(bytes, format) {
+  if (format !== 'ORIGINAL') return format.toLowerCase();
+  return bytes[0] === 0x89 ? 'png' : bytes[0] === 0xff ? 'jpg' : bytes[0] === 0x47 ? 'gif' : 'webp';
+}
+function path(name, ext, scale) {
+  var base = name.replace(/[\\\/:*?"<>|\n]+/g, '-').trim().slice(0, 60) || 'asset';
+  if (scale > 1 && ['png', 'jpg', 'webp'].indexOf(ext) > -1) base += '@' + scale + 'x';
+  var p = base + '.' + ext;
+  for (var i = 2; used.has(p); i++) p = base + '-' + i + '.' + ext;
+  used.add(p);
+  return p;
+}
+async function toWebp(bytes) {
+  var bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+  var canvas = document.createElement('canvas');
+  canvas.width = bitmap.width; canvas.height = bitmap.height;
+  canvas.getContext('2d').drawImage(bitmap, 0, 0);
+  var blob = await new Promise(function (ok) { canvas.toBlob(ok, 'image/webp', 0.9); });
+  if (!blob || blob.type !== 'image/webp') throw new Error('webp');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function handle(msg) {
+  if (msg.type === 'pages') {
+    options($('page'), msg.pages.map(function (p) { return p.id; }), function (id) { return msg.pages.filter(function (p) { return p.id === id; })[0].name; });
+    $('page').value = msg.current;
+    scan();
+  } else if (msg.type === 'list') {
+    rows = []; $('list').textContent = ''; $('all').checked = false; title = msg.page;
+    msg.items.forEach(addRow); shown(); count();
+  } else if (msg.type === 'thumb') {
+    var row = rows.filter(function (r) { return r.item.id === msg.id; })[0];
+    if (row) { var img = new Image(); img.src = URL.createObjectURL(new Blob([msg.bytes])); row.pic.appendChild(img); }
+  } else if (msg.type === 'file') {
+    // Keep arrival order: WEBP conversion is asynchronous.
+    queue = queue.then(async function () {
+      var bytes = msg.bytes, format = msg.format;
+      if (format === 'WEBP') { try { bytes = await toWebp(bytes); } catch (e) { format = 'PNG'; } }
+      files.push({ name: path(msg.name, extension(bytes, format), msg.format === 'ORIGINAL' ? 1 : msg.scale), bytes: bytes });
+    });
+  } else if (msg.type === 'done') {
+    queue.then(function () {
+      count();
+      if (files.length) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(zip(files)); a.download = title + '.zip'; a.click();
+      }
+      $('status').textContent = files.length + ' فایل آماده شد' + (msg.failed.length ? ' · بدون خروجی: ' + msg.failed.join('، ') : '');
+    });
+  } else if (msg.type === 'error') {
+    $('status').textContent = 'خطا: ' + msg.text;
+  }
+}
+onmessage = function (event) { if (event.data.pluginMessage) handle(event.data.pluginMessage); };
+send({ type: 'ready' });
 </script>
