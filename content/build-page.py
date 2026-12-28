@@ -69,11 +69,11 @@ def head(ico, strong, light, sub, on_dark=False):
 
 
 def icon_image(name, w=32):
-    return image("ico-" + name, css={"width": w, "height": w})
+    return image("ico-pdf-" + name, css={"width": w, "height": w})
 
 
 def button(label, url, ico="", cls="", color=BRAND, chevron=True):
-    m = media.get("ico-" + ico)
+    m = media.get("ico-pdf-" + ico)
     return widget("ms-button", {
         "text": label, "link": {"url": url}, "icon": {"library": "svg", "value": {"id": m["id"], "url": m["url"]}} if m else {"library": "", "value": ""},
         "color": color, "icon_color": "#22b8e8" if ico == "phone-cyan" else color, "icon_size": px(20), "_element_width": "auto",
@@ -107,7 +107,7 @@ def photo(name, offset):
 
 
 works_card = fx(col([
-    fx(image("ico-art", css={"width": 190, "height": 190}, mobile={"width": 96, "height": 96}), "ms-works-art"),
+    fx(image("ico-pdf-art", css={"width": 153, "height": 200}, mobile={"width": 76, "height": 100}), "ms-works-art"),
     button("نمونه کار ها", "#works"),
 ], {"align_items": "center", "justify_content": "space-between", "width": "23%", "height": 456, "padding": [72, 0, 40, 0],
     "border_width": 1, "border_style": "solid", "border_color": BRAND, "overflow": "hidden"},
@@ -163,10 +163,10 @@ def aside(kicker, title_):
 BETWEEN = {"width": "100%", "justify_content": "space-between", "align_items": "center", "gap": 12}
 
 note = fx(col([
-    box([icon_image("info"),
+    box([icon_image("info", 72),
          col([h("هزینه نهایی چگونه تعیین می‌شود؟", "h3", 18),
               p("جنس مبلمان، میزان آلودگی، نوع دستگاه و روش شست‌وشو از عوامل مؤثر بر هزینه نهایی خدمات هستند.")], {"width": "90%", "gap": 15})],
-        {"gap": 44, "align_items": "flex-start", "width": "100%", "padding": [0, 20, 0, 0]}, mobile={"gap": 16, "padding": [0, 0, 0, 0]}),
+        {"gap": 24, "align_items": "flex-start", "width": "100%"}, mobile={"gap": 8}),
     box([fact("هزینه سرویس", "طبق تعرفه تأییدشده"), fact("حداقل سفارش با دستگاه ایرانی", "۲,۰۰۰,۰۰۰", "تومان"),
          fact("حداقل سفارش با دستگاه کارچر", "۳,۵۰۰,۰۰۰", "تومان")], {"width": "100%"}, mobile={"flex_wrap": "wrap", "gap": 16}),
     box([], {"width": "100%", "height": 1, "min_height": 1, "background": LINE}),
@@ -193,10 +193,10 @@ prices = band([head("tariff", "تعرفه", "شست‌وشوی مبلمان", "�
 types = band([
     head("sofa", "انواع", "مبلمان قابل شست‌وشو", "انواع مبلمان با روکش‌های مختلف، متناسب با جنس، ساختار و میزان حساسیت آن‌ها شست‌وشو می‌شوند"),
     widget("ms-features", {"variant": "tile", "items": items([
-        {"icon": "", "icon_custom": img("type-l"), "title": "مبل ال", "text": "شست‌وشوی بخش‌های مختلف مبلمان، قسمت‌های کنج و نشیمن‌های متصل"},
-        {"icon": "", "icon_custom": img("type-modern"), "title": "مبل مدرن", "text": "انتخاب روش شست‌وشو متناسب با جنس روکش و ساختار مبلمان."},
-        {"icon": "", "icon_custom": img("type-sofa"), "title": "مبل راحتی و کاناپه", "text": "شست‌وشوی نشیمن، تکیه‌گاه و دسته‌های مبلمان پارچه‌ای"},
-        {"icon": "", "icon_custom": img("type-classic"), "title": "مبل کلاسیک و استیل", "text": "شست‌وشو با توجه به حساسیت روکش، تزئینات و قسمت‌های چوبی."},
+        {"icon": "", "icon_custom": img("pdf-type-l"), "title": "مبل ال", "text": "شست‌وشوی بخش‌های مختلف مبلمان، قسمت‌های کنج و نشیمن‌های متصل"},
+        {"icon": "", "icon_custom": img("pdf-type-modern"), "title": "مبل مدرن", "text": "انتخاب روش شست‌وشو متناسب با جنس روکش و ساختار مبلمان."},
+        {"icon": "", "icon_custom": img("pdf-type-sofa"), "title": "مبل راحتی و کاناپه", "text": "شست‌وشوی نشیمن، تکیه‌گاه و دسته‌های مبلمان پارچه‌ای"},
+        {"icon": "", "icon_custom": img("pdf-type-classic"), "title": "مبل کلاسیک و استیل", "text": "شست‌وشو با توجه به حساسیت روکش، تزئینات و قسمت‌های چوبی."},
     ])}),
     fx(col([p("جنس روکش مبلمان شما چیست؟", 13),
             p("کتان، مخمل، چرم، پشم، پلی‌استر، میکروفیبر، ابریشم مصنوعی و سان‌برلا. روش مناسب شست‌وشو پس از بررسی جنس و وضعیت روکش تعیین می‌شود.",
@@ -211,9 +211,9 @@ steps = band([
     widget("ms-features", {"variant": "steps", "items": items([
         dict(icon("scan"), title="بررسی اولیه", text="بررسی جنس روکش، میزان آلودگی و انتخاب روش مناسب شست‌وشو"),
         dict(icon("brush"), title="گردگیری", text="جمع‌آوری گردوغبار و آلودگی‌های سطحی مبلمان پیش از شست‌وشو"),
-        dict(icon("spray"), title="لکه‌گیری", text="پاک‌سازی لکه‌ها با مواد لکه‌بر متناسب با جنس روکش"),
+        dict(icon("spray-sm"), title="لکه‌گیری", text="پاک‌سازی لکه‌ها با مواد لکه‌بر متناسب با جنس روکش"),
         dict(icon("drops"), title="شست‌وشو", text="شست‌وشوی مبلمان با تجهیزات تخصصی و مواد شوینده مناسب"),
-        dict(icon("wind"), title="مکش آب و رطوبت", text="جمع‌آوری آب، کف و آلودگی باقی‌مانده از بافت مبلمان"),
+        dict(icon("wind-sm"), title="مکش آب و رطوبت", text="جمع‌آوری آب، کف و آلودگی باقی‌مانده از بافت مبلمان"),
     ]), "_css_classes": "ms-fx-rise"}),
     box([aside("تفاوت دستگاه‌های شست‌وشو چیست؟", "با ویژگی‌ها و تفاوت دستگاه ایرانی و کارچر آلمان آشنا شوید"),
          button("مقایسه دستگاه‌ها", "/#compare", cls="ms-link-muted", color=DARK)], BETWEEN, mobile={"flex_wrap": "wrap"}),

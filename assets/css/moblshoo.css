@@ -749,7 +749,6 @@ a.ms-list__link:hover{translate:-4px 0}
 }
 .ms-works-card{background:linear-gradient(143deg,#fff,#e9ecf9 64%,#fff 64.2%)}
 .ms-works-art{align-self:flex-end!important;translate:-32px 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
-.ms-works-card:hover .ms-works-art{translate:57px 0}
 .ms-features--line .ms-feature__icon svg{width:28px;height:28px}
 .ms-features.ms-features--steps .ms-feature__icon{grid-column:1;grid-row:2;margin:0}
 .ms-features.ms-features--steps .ms-feature__icon svg{width:22px;height:22px}
@@ -902,3 +901,13 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-table tbody :is(th,td),.ms-table thead th{padding:16px 6px}
 .ms-areas__card{padding-bottom:20px;gap:14px}
 }
+
+/* exact icons of the design */
+.ms-fx-more .ms-button::after,.ms-fx-intro .ms-button::after{width:24px;height:24px;border:0;rotate:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18 9 12l6-6'/%3E%3C/svg%3E") center/24px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18 9 12l6-6'/%3E%3C/svg%3E") center/24px no-repeat}
+.ms-link-line .ms-button__icon svg{width:20px;height:20px;fill:none}
+.ms-features--steps .ms-feature__icon svg{width:24px;height:24px}
+.ms-ba--rotate .ms-ba__arrows{gap:8px}
+.ms-ba--rotate .ms-ba__btn{width:24px}
+.ms-ba--rotate .ms-ba__arrows .ms-ico svg{width:8px;height:13px}
+.ms-ba--rotate .ms-ba__btn:disabled{opacity:1;color:#a89ea9}
+.ms-ba--rotate .ms-ba__card[data-initial]:not(:hover) [data-show="after"]{color:#a89ea9}
