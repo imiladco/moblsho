@@ -140,7 +140,10 @@
 					var box = card.getBoundingClientRect();
 					return ( x - box.left ) / box.width * 100;
 				};
-				set( 0 );
+				// A sample can start half open (label already on "after").
+				after = !! card.dataset.initial;
+				rest = Number( card.dataset.initial || 0 );
+				set( rest );
 				buttons.forEach( function ( b ) {
 					b.addEventListener( 'click', function ( e ) { choose( 'after' === b.dataset.show ? 100 : 0, e ); } );
 				} );
@@ -200,6 +203,7 @@
 					if ( step ) { e.preventDefault(); choose( Math.max( 0, Math.min( 100, cut + step ) ) ); }
 				} );
 				// One short peek the first time the card is seen, to show that it can be dragged.
+				if ( card.dataset.initial ) { return; }
 				seen( card, .6, function () {
 					if ( calm() ) { return; }
 					setTimeout( function () { if ( ! touched ) { set( 38 ); } }, 400 );
@@ -450,23 +454,6 @@
 	init[ '.ms-areas__panel' ] = spot;
 	init[ '.ms-fx-spot' ] = spot;
 
-	// Steps light up one after another while on screen; the pointer takes over.
-	init[ '.ms-features--steps' ] = function ( el ) {
-		var steps = all( el, '.ms-feature' ), at = -1, held = false, visible = false;
-		if ( calm() || editing() || ! window.IntersectionObserver ) { return; }
-		var light = function ( index ) {
-			at = index;
-			steps.forEach( function ( s, i ) { s.classList.toggle( 'is-on', i === index ); s.classList.toggle( 'is-done', i < index ); } );
-		};
-		setInterval( function () { if ( visible && ! held ) { light( ( at + 1 ) % steps.length ); } }, 1800 );
-		new IntersectionObserver( function ( entries ) {
-			visible = entries[ 0 ].isIntersecting;
-			if ( visible && at < 0 ) { light( 0 ); }
-		}, { threshold: 0.4 } ).observe( el );
-		steps.forEach( function ( s, i ) { s.addEventListener( 'pointerenter', function () { held = true; light( i ); } ); } );
-		el.addEventListener( 'pointerleave', function () { held = false; } );
-	};
-
 	// Prices run up from zero when first seen.
 	init[ '.ms-fx-count' ] = function ( el ) {
 		var text = el.textContent.trim(), to = parseInt( latin( text ).replace( /\D/g, '' ), 10 );
@@ -484,18 +471,13 @@
 		} );
 	};
 
-	// The photos drift at different speeds while the page scrolls.
-	init[ '.ms-fx-tiles' ] = function ( el ) {
-		if ( calm() || editing() || ! matchMedia( '(min-width:768px)' ).matches ) { return; }
-		var tiles = all( el, '.ms-fx-photo, .ms-works-card' ), waiting = false;
-		var move = function () {
-			waiting = false;
-			var box = el.getBoundingClientRect();
-			var t = Math.max( -1, Math.min( 1, ( box.top + box.height / 2 - innerHeight / 2 ) / innerHeight ) );
-			tiles.forEach( function ( tile, i ) { tile.style.translate = '0 ' + ( t * ( i % 2 ? 44 : -20 ) ).toFixed( 1 ) + 'px'; } );
-		};
-		addEventListener( 'scroll', function () { if ( ! waiting ) { waiting = true; requestAnimationFrame( move ); } }, { passive: true } );
-		move();
+	// A sample without its "after" picture yet: the arrow answers with a small shake.
+	init[ '.ms-ba__bar--soon' ] = function ( bar ) {
+		var button = bar.querySelector( '[data-show="after"]' );
+		button.addEventListener( 'click', function () {
+			if ( calm() || ! bar.animate ) { return; }
+			bar.animate( [ { marginLeft: 0 }, { marginLeft: '-7px' }, { marginLeft: '6px' }, { marginLeft: '-3px' }, { marginLeft: 0 } ], 380 );
+		} );
 	};
 
 	var boot = function ( root ) {

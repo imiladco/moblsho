@@ -47,7 +47,7 @@ def h(value, tag, size, mobile=None, **css):
     return heading(value, tag, css=dict({"font_size": size, "font_weight": "800", "color": DARK}, **css), mobile=mobile)
 
 
-def band(children, bg=None, top=80, bottom=80, title=None, css_id=None, gap=40):
+def band(children, bg=None, top=80, bottom=80, title=None, css_id=None, gap=40, head_gap=None):
     inner = box(children, {"flex_direction": "column", "width": "100%", "max_width": 1384, "padding": [0, 32, 0, 32], "gap": gap},
                 mobile={"padding": [0, 16, 0, 16], "gap": 24}, title="محتوا")
     css = {"padding": [top, 0, bottom, 0]}
@@ -65,7 +65,7 @@ def head(ico, strong, light, sub, on_dark=False):
                                "typography_font_size": px(24), "typography_font_size_mobile": px(18), "typography_font_weight": "400",
                                "typography_line_height": {"unit": "em", "size": 1.6}})
     return fx(box([icon_image(ico), title, p(sub, 16, "#b5adb7" if on_dark else MUTED, mobile={"font_size": 13})],
-                  {"align_items": "center", "flex_wrap": "wrap", "gap": 16, "width": "100%"}, title="عنوان بخش"), "ms-fx-rise")
+                  {"align_items": "center", "flex_wrap": "wrap", "gap": 26, "width": "100%"}, mobile={"gap": 12}, title="عنوان بخش"), "ms-fx-rise")
 
 
 def icon_image(name, w=32):
@@ -115,28 +115,29 @@ works_card = fx(col([
 
 tiles = box([photo("work-1", 20), photo("work-2", 68), works_card,
              photo("work-3", 44)],
-            {"align_items": "flex-start", "justify_content": "space-between", "width": "100%"},
-            mobile={"flex_wrap": "wrap", "gap": 12}, title="تصاویر")
+            {"align_items": "flex-start", "justify_content": "space-between", "width": "100%", "padding": [22, 0, 0, 0]},
+            mobile={"flex_wrap": "wrap", "gap": 12, "padding": [0, 0, 0, 0]}, title="تصاویر")
 fx(tiles, "ms-fx-tiles")
 
-facts = widget("ms-features", {"_margin": pad(40, 0, 0, 0), "_margin_mobile": pad(0, 0, 0, 0), "variant": "line", "items": items([
+
+facts = widget("ms-features", {"_margin": pad(58, 0, 0, 0), "_margin_mobile": pad(0, 0, 0, 0), "variant": "line", "items": items([
     dict(icon("home-in"), kicker="بدون نیاز به جابه‌جایی", title="مبلمان در منزل شما شسته می‌شود؛ بدون دردسر حمل‌ونقل"),
     dict(icon("swatch"), kicker="شست‌وشو متناسب با جنس مبل", title="روش شست‌وشو و شوینده براساس جنس و بافت مبلمان انتخاب می‌شود", active="yes"),
     dict(icon("spray"), kicker="لکه‌گیری تخصصی", title="نوع لکه و وضعیت پارچه بررسی می‌شود تا روش مناسب لکه‌گیری به کار رود"),
     dict(icon("wind"), kicker="مکش رطوبت اضافی", title="آب با دستگاه مکش جمع‌آوری می‌شود تا به خشک‌شدن مبلمان کمک کند."),
 ])})
 
-intro = band([crumbs, title, tiles, facts], top=32, bottom=80, title="معرفی خدمت", gap=40)
+intro = band([crumbs, title, tiles, facts], top=16, bottom=96, title="معرفی خدمت", gap=30)
 
 # ---- portfolio
 works = band([
     head("works", "نمونه‌کارهای", "مبل‌شویی", "تصاویر واقعی از خدمات شست‌وشوی مبلمان در محل و کیفیت اجرای کار تیم مبل‌شو.", on_dark=True),
-    widget("ms-before-after", {"rotate": "yes", "items": items([
+    widget("ms-before-after", {"rotate": "yes", "arrows": "yes", "items": items([
         {"name": "صندلی", "before": img("chair-before"), "after": {"url": "", "id": ""}},
-        {"name": "موکت", "before": img("carpet-before"), "after": img("carpet-after")},
+        {"name": "موکت", "before": img("carpet-before"), "after": img("carpet-after"), "half": "yes"},
         {"name": "مبل", "before": img("sofa-before"), "after": {"url": "", "id": ""}},
     ])}),
-], bg="#0c090c", top=92, bottom=92, title="نمونه کارها", css_id="works")
+], bg="#0c090c", top=92, bottom=124, gap=53, title="نمونه کارها", css_id="works")
 
 # ---- price table and its note
 price_table = widget("ms-table", {"caption": "تعرفه شست‌وشوی مبلمان", "rows": items([
@@ -156,7 +157,7 @@ def fact(label, value, unit=""):
 
 
 def aside(kicker, title_):
-    return col([p(kicker, 13), p(title_, 16, DARK, font_weight="800")], {"gap": 6})
+    return col([p(kicker, 13), p(title_, 16, DARK, font_weight="800")], {"gap": 12})
 
 
 BETWEEN = {"width": "100%", "justify_content": "space-between", "align_items": "center", "gap": 12}
@@ -164,19 +165,19 @@ BETWEEN = {"width": "100%", "justify_content": "space-between", "align_items": "
 note = fx(col([
     box([icon_image("info"),
          col([h("هزینه نهایی چگونه تعیین می‌شود؟", "h3", 18),
-              p("جنس مبلمان، میزان آلودگی، نوع دستگاه و روش شست‌وشو از عوامل مؤثر بر هزینه نهایی خدمات هستند.")], {"width": "90%"})],
-        {"gap": 24, "align_items": "flex-start", "width": "100%"}),
+              p("جنس مبلمان، میزان آلودگی، نوع دستگاه و روش شست‌وشو از عوامل مؤثر بر هزینه نهایی خدمات هستند.")], {"width": "90%", "gap": 15})],
+        {"gap": 44, "align_items": "flex-start", "width": "100%", "padding": [0, 20, 0, 0]}, mobile={"gap": 16, "padding": [0, 0, 0, 0]}),
     box([fact("هزینه سرویس", "طبق تعرفه تأییدشده"), fact("حداقل سفارش با دستگاه ایرانی", "۲,۰۰۰,۰۰۰", "تومان"),
          fact("حداقل سفارش با دستگاه کارچر", "۳,۵۰۰,۰۰۰", "تومان")], {"width": "100%"}, mobile={"flex_wrap": "wrap", "gap": 16}),
     box([], {"width": "100%", "height": 1, "min_height": 1, "background": LINE}),
     box([aside("برای اطلاع از هزینه دقیق سفارش", "با کارشناسان مبل شو در ارتباط باشید"),
          button("استعلام هزینه", PHONE_URL, "phone-cyan", "ms-link-line ms-link-phone", color=DARK, chevron=False)], BETWEEN, mobile={"flex_wrap": "wrap"}),
-], {"gap": 40, "width": "100%", "padding": [56, 48, 48, 48], "border_width": 1, "border_style": "solid", "border_color": "#22b8e8"},
+], {"gap": 40, "width": "100%", "padding": [48, 48, 48, 48], "border_width": 1, "border_style": "solid", "border_color": "#22b8e8"},
     mobile={"padding": [20, 16, 20, 16], "gap": 20}, title="توضیح هزینه"), "ms-fx-rise", "ms-fx-glow")
 
 
 def article(title_text, body):
-    return col([h(title_text, "h3", 16), p(body, line_height=1.8, width="100%")], {"width": "100%"})
+    return col([h(title_text, "h3", 18), p(body, line_height=1.6, width="100%")], {"width": "100%", "gap": 14})
 
 
 articles = col([
@@ -186,7 +187,7 @@ articles = col([
 ], {"gap": 32, "width": "100%", "padding": [48, 0, 0, 0]}, title="متن توضیحی")
 
 prices = band([head("tariff", "تعرفه", "شست‌وشوی مبلمان", "هزینه شست‌وشوی انواع مبلمان و اقلام مرتبط را براساس نوع خدمت و واحد محاسبه مشاهده کنید"),
-                  price_table, note, articles], title="تعرفه")
+                  price_table, note, articles], top=93, bottom=95, gap=54, title="تعرفه")
 
 # ---- furniture types
 types = band([
@@ -202,7 +203,7 @@ types = band([
               16, DARK, mobile={"font_size": 14}, font_weight="800", width="100%")],
            {"gap": 12, "width": "100%", "padding": [32, 28, 32, 28], "border_width": 1, "border_style": "solid", "border_color": LINE},
            title="جنس روکش"), "ms-fx-rise"),
-], bg="#fafafa", top=92, bottom=92, title="انواع مبلمان")
+], bg="#fafafa", top=92, bottom=96, gap=52, title="انواع مبلمان")
 
 # ---- steps and the link to the comparison
 steps = band([
@@ -216,11 +217,11 @@ steps = band([
     ]), "_css_classes": "ms-fx-rise"}),
     box([aside("تفاوت دستگاه‌های شست‌وشو چیست؟", "با ویژگی‌ها و تفاوت دستگاه ایرانی و کارچر آلمان آشنا شوید"),
          button("مقایسه دستگاه‌ها", "/#compare", cls="ms-link-muted", color=DARK)], BETWEEN, mobile={"flex_wrap": "wrap"}),
-], top=92, bottom=40, title="مراحل")
+], top=92, bottom=61, gap=46, title="مراحل")
 
 # ---- neighbourhoods
 areas = band([
-    head("pin", "", "محله‌های <strong>تحت پوشش</strong> مبل‌شو", "مناطق و محله‌های تحت پوشش خدمات مبل‌شویی در تهران را مشاهده کنید."),
+    head("area", "", "محله‌های <strong>تحت پوشش</strong> مبل‌شو", "مناطق و محله‌های تحت پوشش خدمات مبل‌شویی در تهران را مشاهده کنید."),
     widget("ms-areas", {"items": items([
         {"name": "مرکز تهران", "hoods": "جنت آباد\nپونک\nفردوسی\nمرزداران\nچیتگر\nشهرک غرب\nیوسف آباد"},
         {"name": "شمال", "hoods": "تجریش\nنیاوران\nولنجک\nزعفرانیه\nالهیه"},
@@ -229,6 +230,6 @@ areas = band([
         {"name": "جنوب", "hoods": "نازی آباد\nجوادیه"},
         {"name": "جنوب غرب", "hoods": "یافت آباد\nعبدل آباد"},
     ])}),
-], top=40, title="محله‌ها")
+], top=40, gap=40, title="محله‌ها")
 
 print(json.dumps({"page": [intro, works, prices, types, steps, areas]}, ensure_ascii=False))

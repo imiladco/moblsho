@@ -14,6 +14,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 		$this->rep_text( $r, 'name', 'نام نمونه' );
 		$this->rep_media( $r, 'before', 'تصویر قبل' );
 		$this->rep_media( $r, 'after', 'تصویر بعد' );
+		$r->add_control( 'half', array( 'label' => 'از ابتدا نیمه‌باز', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$items = array();
 		foreach ( array( 'صندلی' => array( 'chair-before', '' ), 'موکت' => array( 'carpet-before', 'carpet-after' ), 'مبل' => array( 'sofa-before', '' ) ) as $name => $pair ) {
 			$items[] = array( 'name' => $name, 'before' => self::media_value( $pair[0] ), 'after' => self::media_value( $pair[1] ) );
@@ -21,6 +22,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 		$this->repeater_field( 'items', 'نمونه‌ها', $r, $items, '{{{ name }}}' );
 		$this->field( 'label_before', 'برچسب قبل', 'قبل' );
 		$this->field( 'label_after', 'برچسب بعد', 'بعد' );
+		$this->add_control( 'arrows', array( 'label' => 'فلش‌ها حتی بدون تصویر بعد', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$this->add_control( 'rotate', array( 'label' => 'دکمه چرخش نمونه‌ها', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$this->end_controls_section();
 		$this->color_controls( array( 'card' => 'پس‌زمینه کنترل', 'title' => 'متن کنترل' ) );
@@ -34,16 +36,16 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 		foreach ( $s['items'] as $item ) {
 			$has_after = ! empty( $item['after']['url'] );
 			$name      = $item['name'] ?? '';
-			echo '<figure class="ms-ba__card" data-before="' . esc_attr( $s['label_before'] ) . '" data-after="' . esc_attr( $s['label_after'] ) . '">';
+			echo '<figure class="ms-ba__card" data-before="' . esc_attr( $s['label_before'] ) . '" data-after="' . esc_attr( $s['label_after'] ) . '"' . ( $has_after && 'yes' === ( $item['half'] ?? '' ) ? ' data-initial="50"' : '' ) . '>';
 			$this->image( $item['before'] ?? array(), $name . ' - ' . $s['label_before'] );
 			if ( $has_after ) {
 				$this->image( $item['after'], $name . ' - ' . $s['label_after'], 'ms-ba__after' );
 				echo '<span class="ms-ba__handle" role="slider" tabindex="0" aria-label="' . esc_attr( 'مقایسه قبل و بعد ' . $name ) . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>';
 			}
 				?>
-				<figcaption class="ms-ba__bar">
+				<figcaption class="ms-ba__bar<?php echo ! $has_after && 'yes' === ( $s['arrows'] ?? '' ) ? ' ms-ba__bar--soon' : ''; ?>">
 					<span class="ms-ba__label" aria-live="polite"><?php echo esc_html( $s['label_before'] ); ?></span>
-					<?php if ( $has_after ) : ?>
+					<?php if ( $has_after || 'yes' === ( $s['arrows'] ?? '' ) ) : ?>
 					<span class="ms-ba__arrows">
 						<button type="button" class="ms-ba__btn" data-show="before" aria-label="<?php echo esc_attr( $s['label_before'] ); ?>" disabled><span class="ms-ico ms-flipx"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
 						<button type="button" class="ms-ba__btn" data-show="after" aria-label="<?php echo esc_attr( $s['label_after'] ); ?>"><span class="ms-ico"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>

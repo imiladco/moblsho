@@ -782,7 +782,6 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-fx-photo::after{content:"";position:absolute;inset:auto;pointer-events:none;border:1px solid #fff;top:var(--ms-top,16px);bottom:16px;left:16px;right:16px;opacity:0;scale:1.08;transition:opacity .35s,scale .5s cubic-bezier(.2,.7,.2,1)}
 .ms-fx-photo:hover::after{opacity:.9;scale:1}
 .ms-fx-photo:hover img{scale:1.09;filter:saturate(1.15) brightness(1.04)}
-.ms-fx-tiles:hover .ms-fx-photo:not(:hover) img{filter:grayscale(.7) brightness(.92)}
 .ms-fx-tiles>:nth-child(1){--ms-top:36px}
 .ms-fx-tiles>:nth-child(2){--ms-top:84px}
 .ms-fx-tiles>:nth-child(4){--ms-top:60px}
@@ -817,16 +816,16 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-features--line:hover .ms-feature.is-active:not(:hover) .ms-feature__icon{color:#79697b}
 .ms-features--line:hover .ms-feature.is-active:not(:hover) .ms-feature__title{color:var(--ms-title,#0c090c)}
 
-/* price rows */
-.ms-table tbody :is(th,td){transition:color .25s,box-shadow .3s,font-size .25s cubic-bezier(.3,1.8,.5,1)}
-.ms-table tbody tr:hover>:is(th,td){color:#2141bc}
-.ms-table tbody tr:hover>th{box-shadow:inset -4px 0 0 #2141bc;font-weight:800}
-.ms-table tbody tr:hover>td:last-child{font-size:21px;font-weight:800}
+/* price rows: a quiet tint that keeps every column where it is */
+.ms-table tbody :is(th,td){transition:color .2s,background-color .2s}
+.ms-table tbody tr:hover>:is(th,td){background-color:#f5f7fd;color:#0c090c}
+.ms-table tbody tr:hover>td:last-child{color:#2141bc}
 
 /* note: a light travels round the border */
 @property --ms-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .ms-fx-glow{position:relative}
-.ms-fx-glow::before{content:"";position:absolute;inset:-1px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ms-a),transparent 0 70%,#22b8e8 85%,#2141bc 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ms-spin 5s linear infinite}
+.ms-fx-glow::before{content:"";position:absolute;inset:-1px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ms-a),transparent 0 70%,#22b8e8 85%,#2141bc 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .4s}
+.ms-fx-glow:hover::before{opacity:1;animation:ms-spin 3s linear infinite}
 @keyframes ms-spin{to{--ms-a:360deg}}
 
 /* furniture types: pointer light, lifted icon, bar */
@@ -838,17 +837,14 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-features--tile .ms-feature__title{transition:color .3s}
 .ms-features--tile .ms-feature:hover .ms-feature__title{color:#2141bc}
 
-/* steps */
-.ms-features.ms-features--steps .ms-feature{position:relative;transition:background-color .4s,translate .4s}
-.ms-features--steps .ms-feature::after{content:"";position:absolute;top:0;left:16px;right:16px;height:3px;background:#2141bc;scale:0 1;transform-origin:right}
-.ms-features--steps .ms-feature.is-done::after{scale:1 1;opacity:.25}
-.ms-features--steps .ms-feature.is-on{background:#f5f7fd;translate:0 -6px}
-.ms-features--steps .ms-feature.is-on::after{animation:ms-fill 1.8s linear forwards}
-@keyframes ms-fill{to{scale:1 1}}
-.ms-features--steps .ms-feature.is-on::before{background-image:linear-gradient(#2141bc 30%,#22b8e8)}
+/* steps: the hovered step lights up */
+.ms-features.ms-features--steps .ms-feature{position:relative;transition:background-color .35s}
+.ms-features--steps .ms-feature::after{content:"";position:absolute;top:0;left:24px;right:24px;height:3px;background:#2141bc;scale:0 1;transform-origin:right;transition:scale .45s cubic-bezier(.65,0,.35,1)}
+.ms-features--steps .ms-feature:hover{background:#f5f7fd}
+.ms-features--steps .ms-feature:hover::after{scale:1 1}
 .ms-features--steps .ms-feature__icon,.ms-features--steps .ms-feature__title{transition:color .3s,rotate .4s cubic-bezier(.3,1.8,.5,1),scale .4s cubic-bezier(.3,1.8,.5,1)}
-.ms-features--steps .ms-feature.is-on .ms-feature__icon{color:#2141bc;rotate:-10deg;scale:1.3}
-.ms-features--steps .ms-feature.is-on .ms-feature__title{color:#2141bc}
+.ms-features--steps .ms-feature:hover .ms-feature__icon{color:#2141bc;rotate:-10deg;scale:1.25}
+.ms-features--steps .ms-feature:hover .ms-feature__title{color:#2141bc}
 
 /* neighbourhoods: cascade, default pick, pointer light, pin drop */
 .ms-areas__panel li:nth-child(2){animation-delay:.05s}
@@ -870,8 +866,39 @@ a.ms-list__link:hover{translate:-4px 0}
 @media (max-width:767px){
 .ms .ms-ba__next{display:none}
 .ms-fx-photo::after{display:none}
-.ms-features.ms-features--steps .ms-feature.is-on{translate:none}
 }
 @media (prefers-reduced-motion:reduce){
 .ms-fx-intro>*,.ms-fx-tiles>*,.ms-fx-photo img,.ms-works-art,.ms-fx-glow::before,.ms-link-line .ms-button{animation:none!important}
+}
+
+/* ---------- Inner page: sizes measured on the PDF ---------- */
+.ms-fx-intro .ms-button{height:58px!important;padding-inline:0!important}
+.ms-fx-intro .ms-button::after,.ms-fx-more .ms-button::after{width:8px;height:8px}
+.ms-features--line .ms-feature{padding-bottom:33px}
+.ms-features--line .ms-feature__icon{height:32px;margin-bottom:22px}
+.ms-features--line .ms-feature__icon svg{width:32px;height:32px;max-height:32px}
+.ms-ba--rotate .ms-ba__bar{min-width:199px;justify-content:center}
+.ms-ba--rotate .ms-ba__arrows .ms-ico svg{width:16px;height:16px}
+.ms .ms-table{table-layout:fixed;font-size:16px;border-color:var(--ms-line,#e7e4e7)}
+.ms .ms-table :is(thead,tbody,tr){border-color:var(--ms-line,#e7e4e7)}
+.ms-table thead th{font-size:18px;padding-block:23px}
+.ms-table tbody td:last-child{font-size:18px}
+.ms-table tbody :is(th,td){padding-block:23px}
+.ms-features--tile .ms-feature{padding:49px 32px 41px}
+.ms-features--tile .ms-feature__text{margin-top:6px;line-height:1.45}
+.ms-features.ms-features--steps{padding:24px}
+.ms-features--steps .ms-feature__text{margin-top:6px;line-height:1.45}
+.ms .ms-areas__tab{padding-bottom:8px}
+.ms .ms-areas__tab[aria-selected="true"]{color:#0c090c;border-bottom-color:currentColor;font-weight:400}
+.ms .ms-areas__tab:is(:hover,:focus-visible){color:#2141bc}
+.ms-areas__tabs{gap:8px 22px}
+.ms-areas__card{justify-content:flex-end;padding-bottom:33px;gap:27px}
+.ms-areas__card .ms-ico svg{width:24px;height:24px}
+@media (max-width:767px){
+.ms-features--tile .ms-feature{padding:24px 16px}
+.ms-features.ms-features--steps{padding:8px}
+.ms .ms-table{font-size:13px}
+.ms-table thead th,.ms-table tbody td:last-child{font-size:13px}
+.ms-table tbody :is(th,td),.ms-table thead th{padding:16px 6px}
+.ms-areas__card{padding-bottom:20px;gap:14px}
 }
