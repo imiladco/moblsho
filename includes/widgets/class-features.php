@@ -11,7 +11,7 @@ class Moblshoo_Features extends Moblshoo_Widget {
 
 	protected function register_controls() {
 		$this->section( 'content', 'کارت‌ها' );
-		$this->add_control( 'variant', array( 'label' => 'مدل', 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'کادردار (صفحه اصلی)', 'line' => 'خط زیرین', 'tile' => 'کاشی با تصویر', 'steps' => 'مراحل شماره‌دار' ) ) );
+		$this->add_control( 'variant', array( 'label' => 'مدل', 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => array( '' => 'کادردار (صفحه اصلی)', 'line' => 'خط زیرین', 'tile' => 'کاشی با تصویر', 'steps' => 'مراحل شماره‌دار', 'plain' => 'ساده بدون کادر', 'card' => 'کارت سفید' ) ) );
 		$r = new Repeater();
 		$this->icon_field( $r, 'icon', 'آیکون', 'shield' );
 		$this->rep_text( $r, 'kicker', 'برچسب' );

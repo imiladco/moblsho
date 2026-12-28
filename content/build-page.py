@@ -17,83 +17,13 @@ media.update(json.load(open(sys.argv[1])))
 sys.path.insert(0, __file__.rsplit("/", 1)[0] + "/pages")
 C = __import__(sys.argv[2]).PAGE  # the texts, pictures and icons of one service page
 
-MUTED, DARK, BRAND, LINE = "#79697b", "#0c090c", "#2141bc", "#e7e4e7"
-
-
-def img(name):
-    return {"url": media[name]["url"], "id": media[name]["id"]}
-
-
-def items(rows):
-    return [dict(r, _id=uid()) for r in rows]
-
-
-def icon(name):
-    return {"icon": name, "icon_custom": {"url": "", "id": ""}}
-
-
-def widget(kind, settings, *classes):
-    if classes:
-        settings["_css_classes"] = " ".join(classes)
-    return {"id": uid(), "elType": "widget", "widgetType": kind, "elements": [], "isInner": False, "settings": settings}
-
-
-def col(children, css=None, **kw):
-    return box(children, dict({"flex_direction": "column", "gap": 8}, **(css or {})), **kw)
-
-
-def p(value, size=15, color=MUTED, mobile=None, **css):
-    return text(value, css=dict({"font_size": size, "color": color, "width": "auto"}, **css), mobile=mobile)
-
-
-def h(value, tag, size, mobile=None, **css):
-    return heading(value, tag, css=dict({"font_size": size, "font_weight": "800", "color": DARK}, **css), mobile=mobile)
-
-
-def band(children, bg=None, top=80, bottom=80, title=None, css_id=None, gap=40, head_gap=None):
-    inner = box(children, {"flex_direction": "column", "width": "100%", "max_width": 1384, "padding": [0, 32, 0, 32], "gap": gap},
-                mobile={"padding": [0, 16, 0, 16], "gap": 24}, title="محتوا")
-    css = {"padding": [top, 0, bottom, 0]}
-    if bg:
-        css["background"] = bg
-    e = section([inner], css, tag="section", title=title, mobile={"padding": [min(top, 40), 0, min(bottom, 40), 0]})
-    if css_id:
-        e["settings"]["_cssid"] = T("string", css_id)
-    return e
-
-
-def head(ico, strong, light, sub, on_dark=False):
-    title = widget("heading", {"title": ("<strong>%s</strong> %s" % (strong, light)) if strong else light, "header_size": "h2", "_element_width": "auto",
-                               "title_color": "#ffffff" if on_dark else DARK, "typography_typography": "custom",
-                               "typography_font_size": px(24), "typography_font_size_mobile": px(18), "typography_font_weight": "400",
-                               "typography_line_height": {"unit": "em", "size": 1.6}})
-    return fx(box([icon_image(ico), title, p(sub, 16, "#b5adb7" if on_dark else MUTED, mobile={"font_size": 13})],
-                  {"align_items": "center", "flex_wrap": "wrap", "gap": 26, "width": "100%"}, mobile={"gap": 12}, title="عنوان بخش"), "ms-fx-rise")
-
-
-def icon_image(name, w=32):
-    return image("ico-pdf-" + name, css={"width": w, "height": w})
-
-
-def button(label, url, ico="", cls="", color=BRAND, chevron=True):
-    m = media.get("ico-pdf-" + ico)
-    return widget("ms-button", {
-        "text": label, "link": {"url": url}, "icon": {"library": "svg", "value": {"id": m["id"], "url": m["url"]}} if m else {"library": "", "value": ""},
-        "color": color, "icon_color": "#22b8e8" if ico == "phone-cyan" else color, "icon_size": px(20), "_element_width": "auto",
-        "height": px(48), "padding": pad(0, 8, 0, 8),
-        "typography_typography": "custom", "typography_font_size": px(14), "typography_font_weight": "700",
-    }, *filter(None, [cls, "ms-fx-more" if chevron else ""]))
-
+from blocks import *  # noqa: E402,F401,F403
 
 ORDER_URL = "/#order"
 PHONE_URL = "tel:0218564712"
 
 # ---- intro: breadcrumb, title, order link, four tiles, four facts
-crumbs = widget("ms-list", {"title": "", "direction": "row", "underline": "", "label": "مسیر صفحه",
-                        "items": items([{"text": "مبل شو", "link_type": "url", "link": {"url": "/"}},
-                                        {"text": "خدمات ما", "link_type": "url", "link": {"url": "/#services"}},
-                                        {"text": C["crumb"], "link_type": "url", "link": {"url": "#"}}]),
-                        "_css_classes": "ms-crumbs"})
+crumb_list = crumbs([("مبل شو", "/"), ("خدمات ما", "/#services"), (C["crumb"], "#")])
 
 title = col([
     h(C["title"], "h1", 28, mobile={"font_size": 21}, text_align="center"),
@@ -125,7 +55,7 @@ fx(tiles, "ms-fx-tiles")
 facts = widget("ms-features", {"_margin": pad(58, 0, 0, 0), "_margin_mobile": pad(0, 0, 0, 0), "variant": "line", "items": items([
     dict(icon(i), kicker=k, title=t, **({"active": "yes"} if n == 1 else {})) for n, (i, k, t) in enumerate(C["facts"])])})
 
-intro = band([crumbs, title, tiles, facts], top=16, bottom=96, title="معرفی خدمت", gap=30)
+intro = band([crumb_list, title, tiles, facts], top=16, bottom=96, title="معرفی خدمت", gap=30)
 
 # ---- portfolio
 works = band([
@@ -180,6 +110,9 @@ articles = col([article(t, body) for t, body in C["articles"]
 prices = band([head("tariff", "تعرفه", C["tariff_title"], C["tariff_text"]),
                   price_table, note, articles], top=93, bottom=95, gap=54, title="تعرفه")
 
+if C.get("note_space"):
+    fx(note, "ms-note-space")
+
 # ---- furniture types
 types = band([
     head(C["types_icon"], "انواع", C["types_title"], C["types_text"]),
@@ -197,7 +130,7 @@ steps = band([
     widget("ms-features", {"variant": "steps", "items": items([dict(icon(i), title=t, text=x) for i, t, x in C["steps"]]), "_css_classes": "ms-fx-rise"}),
 ] + ([box([aside("تفاوت دستگاه‌های شست‌وشو چیست؟", "با ویژگی‌ها و تفاوت دستگاه ایرانی و کارچر آلمان آشنا شوید"),
            button("مقایسه دستگاه‌ها", "/#compare", cls="ms-link-muted", color=DARK)], BETWEEN, mobile={"flex_wrap": "wrap"})] if C.get("compare") else []),
-    top=92, bottom=61, gap=46, title="مراحل")
+    top=92, bottom=51, gap=46, title="مراحل")
 
 # ---- neighbourhoods
 areas = band([
@@ -210,6 +143,6 @@ areas = band([
         {"name": "جنوب", "hoods": "نازی آباد\nجوادیه"},
         {"name": "جنوب غرب", "hoods": "یافت آباد\nعبدل آباد"},
     ])}),
-], top=40, gap=40, title="محله‌ها")
+], top=40, gap=34, bottom=36, title="محله‌ها")
 
 print(json.dumps({"page": [intro, works, prices, types, steps, areas]}, ensure_ascii=False))
