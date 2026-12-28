@@ -27,12 +27,12 @@ intro = band([
     crumbs([("مبل شو", "/"), ("تماس با ما", "#")]),
     lead("<strong>در هر قدم</strong>، با مبل‌شو در <br>ارتباط باشید",
          "برای دریافت مشاوره، اطلاع از تعرفه خدمات، هماهنگی زمان مراجعه و پیگیری سفارش‌های خود، از راه‌های ارتباطی مبل‌شو با ما در تماس باشید", level="h1"),
-    widget("ms-features", {"variant": "contact", "items": items([
+    widget("ms-features", {"_margin": pad(8, 0, 0, 0), "variant": "contact", "items": items([
         dict(icon(i), kicker=k, title=v, link=link_to(u, ext)) for i, k, v, u, ext in [
             ("mobile", "تلفن همراه", MOBILE, "tel:09365845742", False),
             ("phone-line", "تلفن دفتر", "۰۲۱-۸۵۶-۴۷۱۲", "tel:0218564712", False),
             ("whatsapp-line", "پشتیبانی واتساپ", "@Mobl-sho", "https://wa.me/989365845742", True)]])}, "ms-fx-rise"),
-], top=16, bottom=62, title="راه‌های تماس", gap=38)
+], top=16, bottom=102, title="راه‌های تماس", gap=38)
 
 
 def centred(kind_heading, value, size, color, mobile_size):

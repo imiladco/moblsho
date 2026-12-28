@@ -1000,7 +1000,7 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-features--pick .ms-feature__title{margin:0;font-size:14px;font-weight:400;color:#79697b}
 .ms-features--pick .is-active .ms-feature__title{color:#0c090c}
 .ms-center{align-self:center;text-align:center}
-.ms-gap-after{margin-bottom:144px!important}
+.ms-gap-after{margin-bottom:66px!important}
 @media(max-width:767px){
 .ms-features.ms-features--contact{flex-direction:column;align-items:flex-start;gap:20px}
 .ms-features--contact .ms-feature+.ms-feature::before{display:none}
