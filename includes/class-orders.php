@@ -2,8 +2,8 @@
 /**
  * Online orders: storage, price calculation, phone verification and REST endpoints.
  *
- * SMS: hook the `moblshoo_send_otp` filter ( $sent, $phone, $code ) and return true once the
- * code was handed to the SMS gateway. Without it the form runs in test mode: any 5 digits are
+ * SMS: class-sms.php sends the codes through the `moblshoo_send_otp` filter once an API key
+ * is saved. Without a sender the form runs in test mode: any 5 digits are
  * accepted and the order is stored as "not verified".
  */
 
@@ -155,6 +155,9 @@ class Moblshoo_Orders {
 		}
 		if ( ! self::allow( 'otp-ip-' . self::ip(), 10, HOUR_IN_SECONDS ) || ! self::allow( 'otp-' . $phone, 3, 10 * MINUTE_IN_SECONDS ) ) {
 			return self::fail( 'درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید.', 429 );
+		}
+		if ( ! self::allow( 'otp-day', 300, DAY_IN_SECONDS ) ) { // Caps the SMS bill if the form is abused.
+			return self::fail( 'ارسال پیامک موقتاً ممکن نیست. لطفاً تلفنی سفارش دهید.', 429 );
 		}
 		$code = (string) wp_rand( 10000, 99999 );
 		if ( true !== apply_filters( 'moblshoo_send_otp', false, $phone, $code ) ) {

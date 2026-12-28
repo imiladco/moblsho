@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Moblshoo Core
  * Description: ویجت‌های اختصاصی المنتور برای سایت مبل شو.
- * Version: 0.3.0
+ * Version: 0.3.1
  * Requires PHP: 7.4
  * Requires Plugins: elementor
  * Text Domain: moblshoo
@@ -10,11 +10,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOBLSHOO_VER', '0.3.0' );
+define( 'MOBLSHOO_VER', '0.3.1' );
 define( 'MOBLSHOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOBLSHOO_URL', plugin_dir_url( __FILE__ ) );
 
 require_once MOBLSHOO_DIR . 'includes/class-orders.php';
+require_once MOBLSHOO_DIR . 'includes/class-sms.php';
 
 function moblshoo_register_assets() {
 	wp_register_style( 'moblshoo-order', MOBLSHOO_URL . 'assets/css/order.css', array( 'moblshoo' ), MOBLSHOO_VER );
