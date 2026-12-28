@@ -94,7 +94,7 @@ function addRow(item) {
   var i = el.querySelectorAll('input'), s = el.querySelectorAll('select');
   var row = { item: item, el: el, check: i[0], name: i[1], format: s[0], scale: s[1], pic: el.querySelector('.pic') };
   row.name.value = item.name;
-  el.querySelector('small').textContent = KIND[item.kind] + ' · ' + item.w + '×' + item.h + (item.hidden ? ' · لایه مخفی' : '');
+  el.querySelector('small').textContent = KIND[item.kind] + ' · \u2066' + item.w + '×' + item.h + '\u2069' + (item.hidden ? ' · لایه مخفی' : '');
   var formats = FORMATS.filter(function (f) { return f !== 'ORIGINAL' || item.kind === 'image'; });
   options(row.format, formats, function (f) { return LABEL[f] || f; });
   options(row.scale, SCALES, function (v) { return v + 'x'; });
