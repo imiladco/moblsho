@@ -1,0 +1,44 @@
+<body dir="rtl" style="font:13px sans-serif;padding:12px;text-align:center">
+<p id="info">در حال آماده‌سازی…</p>
+<a id="link" style="display:none">دانلود دوباره</a>
+<script>
+// Minimal ZIP writer (stored, UTF-8 names); images are already compressed.
+var table = new Uint32Array(256).map(function (_, n) {
+  for (var k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+function crc32(b) {
+  var c = 0xffffffff;
+  for (var i = 0; i < b.length; i++) c = table[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function record(fields) {
+  var out = [];
+  fields.forEach(function (f) { for (var i = 0; i < f[1]; i++) out.push((f[0] >>> (8 * i)) & 255); });
+  return new Uint8Array(out);
+}
+function zip(files) {
+  var parts = [], central = [], offset = 0, size = 0;
+  files.forEach(function (file) {
+    var name = new TextEncoder().encode(file.name), data = file.bytes, crc = crc32(data);
+    var common = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [crc, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2]];
+    var local = record([[0x04034b50, 4]].concat(common));
+    var entry = record([[0x02014b50, 4], [20, 2]].concat(common, [[0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]]));
+    parts.push(local, name, data);
+    central.push(entry, name);
+    offset += local.length + name.length + data.length;
+    size += entry.length + name.length;
+  });
+  var end = record([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [offset, 4], [0, 2]]);
+  return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
+}
+onmessage = function (event) {
+  var msg = event.data.pluginMessage;
+  var link = document.getElementById('link');
+  link.href = URL.createObjectURL(zip(msg.files));
+  link.download = (msg.title || 'assets') + '.zip';
+  link.style.display = 'inline';
+  link.click();
+  document.getElementById('info').textContent = msg.files.length + ' فایل آماده شد' + (msg.failed ? '، ' + msg.failed + ' مورد خروجی نداد' : '');
+};
+</script>
