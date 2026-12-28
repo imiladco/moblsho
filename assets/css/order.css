@@ -1,7 +1,7 @@
 /* Online order form. Selectors are prefixed to win over theme form styles. */
 .ms-order{--o-ink:#111;--o-mute:#7b7283;--o-line:#ebe8ee;--o-brand:var(--ms-brand,#2339c0);--o-ok:#22c55e;--o-err:#d93a3a;color:var(--o-ink);text-align:right}
 .ms-order svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.ms-order .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-bottom:36px}
+.ms-order .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px;margin-bottom:36px}
 .ms-order .st{color:var(--o-mute)}
 .ms-order .st .num{font-size:44px;font-weight:800;line-height:1.1;height:50px;background:linear-gradient(#8f8698,rgba(143,134,152,0));-webkit-background-clip:text;background-clip:text;color:transparent}
 .ms-order .st .lb{display:flex;align-items:center;gap:8px;font-size:14px;margin:6px 0 14px}
@@ -81,9 +81,9 @@ body.ms-printing>*:not(.ms-inv){display:none!important}
 @media(max-width:767px){
 .ms-order .steps{gap:10px;margin-bottom:20px}
 .ms-order .st .num{font-size:28px;height:34px}
-.ms-order .st .lb{font-size:11px;gap:4px}
+.ms-order .st .lb{flex-direction:column;align-items:flex-start;font-size:10px;gap:4px}
 .ms-order .st .lb svg{width:16px;height:16px}
-.ms-order .st .lb span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ms-order .st .lb span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ms-order .panel{padding:28px 12px}
 .ms-order h3{font-size:16px;margin-bottom:24px}
 .ms-order .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
