@@ -374,7 +374,7 @@
 	}
 
 	// Sections below the fold rise into place as they are reached. Without JS nothing is hidden.
-	var REVEAL = '.ms-head, .ms-feature, .ms-ba, .ms-services > li, .ms-flip, .ms-t, .ms-brands > li, .ms-map, .ms-panel, .ms-faq__item, .ms-cta, .ms-footer__cols > *, .ms-footer__about, .ms-order';
+	var REVEAL = '.ms-head, .ms-feature, .ms-ba, .ms-services > li, .ms-flip, .ms-t, .ms-brands > li, .ms-map, .ms-panel, .ms-faq__item, .ms-cta, .ms-footer__cols > *, .ms-footer__about, .ms-order, .ms-fx-rise';
 	var observer = window.IntersectionObserver && new IntersectionObserver( function ( entries ) {
 		var order = 0;
 		entries.forEach( function ( entry ) {

@@ -18,6 +18,7 @@ class Moblshoo_Button extends \Elementor\Widget_Base {
 	public function get_categories() { return array( 'moblshoo' ); }
 	public function get_keywords() { return array( 'button', 'دکمه', 'آیکون' ); }
 	public function get_style_depends() { return array( 'moblshoo' ); }
+	public function get_script_depends() { return array( 'moblshoo' ); }
 
 	protected function register_controls() {
 		$this->start_controls_section( 'content', array( 'label' => 'دکمه' ) );

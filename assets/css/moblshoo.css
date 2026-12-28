@@ -643,3 +643,31 @@ html{scroll-behavior:auto}
 a.ms-social__link:hover{background:#2dca87;color:#fff;transform:translateY(-3px)}
 .ms-social__link svg{width:25px;height:25px}
 @media (max-width:767px){.ms-social__link{width:48px;height:48px}}
+
+/* Motion for layouts built from Elementor's own elements: add the class to any element. */
+.ms-fx-logo,.ms-fx-logo img{transition:scale .3s}
+.ms-fx-logo:hover{scale:1.05}
+.ms-fx-nav .elementor-nav-menu--main .elementor-item{position:relative}
+.ms-fx-nav .elementor-nav-menu--main .elementor-item::after{content:"";position:absolute;inset:auto 0 -2px 0;height:2px;background:currentColor;scale:0 1;transform-origin:right;transition:scale .3s}
+.ms-fx-nav .elementor-nav-menu--main .elementor-item:is(:hover,:focus-visible)::after,.ms-fx-nav .elementor-nav-menu--main .elementor-item.elementor-item-active::after{scale:1 1}
+.ms-fx-nav .menu-item.ms-active>a{color:#0c090c}
+.ms-fx-nav .menu-item.ms-active>a::before{content:"";width:12px;height:12px;margin-inline-end:8px;background:currentColor;-webkit-mask:url(../svg/dots.svg) center/contain no-repeat;mask:url(../svg/dots.svg) center/contain no-repeat}
+.ms-fx-drift{animation:ms-drift 6s ease-in-out infinite}
+.ms-fx-drift-2{animation-duration:8s;animation-delay:-3s}
+.ms-fx-card{transition:translate .25s,box-shadow .25s}
+.ms-fx-card:hover{translate:0 -6px;box-shadow:0 18px 36px rgb(45 202 135/.28)}
+.ms-fx-card:hover .ms-fx-ring{animation:ms-ring .6s}
+.ms-fx-shine .ms-button{position:relative;overflow:hidden;transition:translate .25s,box-shadow .25s}
+.ms-fx-shine .ms-button:hover{translate:0 -2px}
+.ms-fx-shine .ms-button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgb(45 202 135/.22),transparent);transform:skewX(-20deg);pointer-events:none}
+.ms-fx-shine .ms-button:hover::after{left:130%;transition:left .7s ease}
+.ms-social__link:active{scale:.96}
+.ms-social__link svg{transition:scale .35s cubic-bezier(.3,1.8,.5,1)}
+a.ms-social__link:hover svg{scale:1.15}
+a.ms-list__link{display:inline-block;transition:color .25s,translate .25s}
+a.ms-list__link:hover{translate:-4px 0}
+.ms-button__icon{transition:translate .3s cubic-bezier(.3,1.8,.5,1)}
+.ms-button:hover .ms-button__icon{translate:0 -2px}
+@media (prefers-reduced-motion:reduce){
+[class*="ms-fx-"],[class*="ms-fx-"] *,[class*="ms-fx-"] *::after,.ms-social__link,.ms-social__link svg,.ms-list__link,.ms-button__icon{animation:none!important;transition:none!important}
+}

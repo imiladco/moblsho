@@ -108,6 +108,15 @@ def box(children, css=None, tag="div", href=None, tablet=None, mobile=None, hove
     return e
 
 
+def fx(e, *names):
+    """Motion classes of the plugin's stylesheet (ms-fx-*): add or remove them in the editor."""
+    if "elType" in e and e["elType"] == "widget" and "classes" not in e["settings"]:
+        e["settings"]["_css_classes"] = " ".join(names)
+    else:
+        e["settings"]["classes"]["value"] += list(names)
+    return e
+
+
 def rich(text):
     return T("escaped-html", text)
 
@@ -211,8 +220,8 @@ nav = {
 }
 
 bar = section([wrap([
-    image("logo-color", "/", css={"width": 148, "height": "auto"}, mobile={"width": 116}),
-    nav,
+    fx(image("logo-color", "/", css={"width": 148, "height": "auto"}, mobile={"width": 116}), "ms-fx-logo"),
+    fx(nav, "ms-fx-nav"),
     box([button("تماس با ما", "phone", TEL, color_hover=BLUE, hide_mobile="hidden-mobile"),
          box([], {"width": 1, "height": 16, "background": "#e7e4e7"}, mobile={"display": "none"}),
          button("سفارش آنلاین", "store", "/#order", color_hover=BLUE, background_mobile="#f4f6fb", padding_mobile=pad(8, 12, 8, 12))],
@@ -226,10 +235,10 @@ def tile(ico, w, side, top, start, deg, bg, color):
     transform = T("transform", {"transform-functions": T("transform-functions", [
         T("transform-rotate", {"x": T("size", {"size": 0, "unit": "deg"}), "y": T("size", {"size": 0, "unit": "deg"}),
                                "z": T("size", {"size": deg, "unit": "deg"})})])})
-    return box([icon(ico, side, color=color)],
+    return fx(box([icon(ico, side, color=color)],
                {"position": "absolute", "width": w, "height": w, "inset_block_start": top, "inset_inline_end": start,
                 "background": bg, "align_items": "center", "justify_content": "center", "transform": transform},
-               mobile={"display": "none"}, title="تزیین")
+               mobile={"display": "none"}, title="تزیین"), "ms-fx-drift", *(["ms-fx-drift-2"] if bg == WHITE else []))
 
 
 def gradient(angle, stops):
@@ -243,14 +252,14 @@ def banner_bg(color, overlay):
 
 
 card_bg = banner_bg(GREEN, gradient(125, [("#ffffff00", 0), ("#ffffff00", 63), ("#ffffff24", 63), ("#ffffff06", 100)]))
-card = box([
-    icon("phone-big", 66, color=WHITE),
+card = fx(box([
+    fx(icon("phone-big", 66, color=WHITE), "ms-fx-ring"),
     box([text("تماس فوری", css={"font_size": 18, "color": "#e3f7ee"}, mobile={"font_size": 14}),
          text(PHONE, css={"font_size": 32, "font_weight": "900", "color": WHITE, "line_height": 1.4}, mobile={"font_size": 24})], ROW),
 ], {"flex_direction": "column", "align_items": "center", "justify_content": "center", "gap": 22, "width": 440, "height": 218,
     "background": card_bg, "position": "absolute", "inset_inline_end": 96, "inset_block_end": -42},
     tablet={"inset_inline_end": 24, "width": 360},
-    mobile={"position": "relative", "inset_inline_end": 0, "inset_block_end": -32, "width": "100%", "height": 136, "gap": 10}, href=TEL, title="کارت تلفن")
+    mobile={"position": "relative", "inset_inline_end": 0, "inset_block_end": -32, "width": "100%", "height": 136, "gap": 10}, href=TEL, title="کارت تلفن"), "ms-fx-card")
 
 copy = box([
     text("ما همیشه کنار شماییم", css={"font_size": 16, "color": MUTED}, mobile={"font_size": 13}),
@@ -262,11 +271,11 @@ copy = box([
         "typography_line_height_mobile": {"unit": "em", "size": 1.6},
         "_element_width": "initial", "_element_custom_width": {"unit": "px", "size": 350},
         "_element_custom_width_mobile": {"unit": "%", "size": 100}, "align_mobile": "center"}},
-    button("تماس با پشتیبانی", "headset", TEL, weight="700", icon_color=GREEN, size_=21, icon_side="end", icon_gap=px(12),
+    fx(button("تماس با پشتیبانی", "headset", TEL, weight="700", icon_color=GREEN, size_=21, icon_side="end", icon_gap=px(12),
            background="#ffffff", height=px(56), height_mobile=px(48), padding=pad(0, 24, 0, 24),
            shadow_hover_box_shadow_type="yes",
            shadow_hover_box_shadow={"horizontal": 0, "vertical": 10, "blur": 24, "spread": 0, "color": "rgba(45,202,135,0.25)"},
-           _margin=pad(29, 0, 0, 0), _margin_mobile=pad(16, 0, 0, 0)),
+           _margin=pad(29, 0, 0, 0), _margin_mobile=pad(16, 0, 0, 0)), "ms-fx-shine"),
 ], {"flex_direction": "column", "align_items": "flex-start", "gap": 6, "padding": [40, 64, 40, 0]},
     tablet={"padding": [32, 32, 32, 0]}, mobile={"align_items": "center", "text_align": "center", "padding": [24, 0, 0, 0]}, title="متن بنر")
 
@@ -299,7 +308,7 @@ def column(label, items, w):
     lst = link_list(label, items, (MUTED, BLUE), title_color=INK, title_type_typography="custom",
                     title_type_font_size=px(18), title_type_font_size_mobile=px(15), title_type_font_weight="800",
                     title_gap=px(18), title_gap_mobile=px(8))
-    return box([lst], {"flex_direction": "column", "width": w}, tablet={"width": "47%"}, mobile={"width": "46%"}, title=label)
+    return fx(box([lst], {"flex_direction": "column", "width": w}, tablet={"width": "47%"}, mobile={"width": "46%"}, title=label), "ms-fx-rise")
 
 
 def pair(label, value, href=None):
@@ -350,4 +359,9 @@ line = box([], {"width": "100%", "max_width": 1320, "height": 1, "background": "
 bottom = section([brand, line, legal], {"background": INK}, title="نوار پایین")
 
 footer = [box([cta, cols, bottom], {"flex_direction": "column", "width": "100%", "background": WHITE}, tag="footer", title="پابرگ")]
+# the contact and badge columns, the banner and the brand block rise into view like the other columns
+for e in cols["elements"][0]["elements"][2:]:
+    fx(e, "ms-fx-rise")
+fx(cta["elements"][0], "ms-fx-rise")
+fx(brand, "ms-fx-rise")
 json.dump({"header": header, "footer": footer}, sys.stdout, ensure_ascii=False)

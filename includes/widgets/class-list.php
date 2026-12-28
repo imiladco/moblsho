@@ -17,6 +17,7 @@ class Moblshoo_List extends \Elementor\Widget_Base {
 	public function get_categories() { return array( 'moblshoo' ); }
 	public function get_keywords() { return array( 'list', 'menu', 'فهرست', 'لیست', 'پیوند' ); }
 	public function get_style_depends() { return array( 'moblshoo' ); }
+	public function get_script_depends() { return array( 'moblshoo' ); }
 	protected function is_dynamic_content(): bool { return true; }
 
 	protected function register_controls() {
