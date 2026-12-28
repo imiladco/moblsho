@@ -82,7 +82,10 @@
 				var handle = card.querySelector( '.ms-ba__handle' );
 				if ( ! handle ) { return; } // No "after" picture: nothing to compare.
 				var buttons = all( card, '.ms-ba__btn' ), label = card.querySelector( '.ms-ba__label' );
-				var cut = 0, startX = null, moved = false, touched = false;
+				var bar = card.querySelector( '.ms-ba__bar' );
+				var cut = 0, rest = 0, startX = null, moved = false, touched = false;
+				// Hover guard: a short wait on entry, and a pause after the visitor chooses a side.
+				var ready = false, entry = 0, locked = null;
 				var set = function ( value ) {
 					cut = Math.max( 0, Math.min( 100, value ) );
 					card.style.setProperty( '--cut', cut + '%' );
@@ -92,13 +95,40 @@
 					if ( label.textContent !== text ) { label.textContent = text; }
 					buttons.forEach( function ( b ) { b.disabled = ( 'after' === b.dataset.show ) ? cut >= 100 : cut <= 0; } );
 				};
+				var follow = function ( on ) { card.classList.toggle( 'is-hovering', on ); };
+				var choose = function ( value, e ) {
+					touched = true;
+					rest = value;
+					follow( false );
+					locked = e && 'mouse' === e.pointerType || e && e.detail ? { x: e.clientX, y: e.clientY, until: Date.now() + 1500 } : null;
+					set( value );
+				};
+				var at = function ( x ) {
+					var box = card.getBoundingClientRect();
+					return ( x - box.left ) / box.width * 100;
+				};
 				set( 0 );
 				buttons.forEach( function ( b ) {
-					b.addEventListener( 'click', function () { touched = true; set( 'after' === b.dataset.show ? 100 : 0 ); } );
+					b.addEventListener( 'click', function ( e ) { choose( 'after' === b.dataset.show ? 100 : 0, e ); } );
 				} );
-				// A mouse drags anywhere; a finger drags the handle only, so swiping the row still works.
+				card.addEventListener( 'pointerenter', function ( e ) {
+					if ( 'mouse' !== e.pointerType ) { return; }
+					clearTimeout( entry );
+					entry = setTimeout( function () { ready = true; }, 140 );
+				} );
+				card.addEventListener( 'pointerleave', function ( e ) {
+					if ( 'mouse' !== e.pointerType ) { return; }
+					clearTimeout( entry );
+					ready = false;
+					locked = null;
+					if ( card.classList.contains( 'is-hovering' ) ) {
+						follow( false );
+						set( rest );
+					}
+				} );
+				// A finger drags the line itself, so swiping the row of cards still works.
 				card.addEventListener( 'pointerdown', function ( e ) {
-					if ( e.target.closest( '.ms-ba__bar' ) || ( 'mouse' !== e.pointerType && ! e.target.closest( '.ms-ba__handle' ) ) ) { return; }
+					if ( 'mouse' === e.pointerType || ! e.target.closest( '.ms-ba__handle' ) ) { return; }
 					e.preventDefault();
 					touched = true;
 					startX = e.clientX;
@@ -106,13 +136,25 @@
 					card.setPointerCapture( e.pointerId );
 				} );
 				card.addEventListener( 'pointermove', function ( e ) {
+					if ( 'mouse' === e.pointerType ) {
+						// The buttons and the area just above them never move the line.
+						if ( ! ready || e.clientY > bar.getBoundingClientRect().top - 28 ) { return; }
+						if ( locked ) {
+							if ( Date.now() < locked.until || Math.abs( e.clientX - locked.x ) + Math.abs( e.clientY - locked.y ) < 60 ) { return; }
+							locked = null;
+						}
+						touched = true;
+						follow( true );
+						set( at( e.clientX ) );
+						return;
+					}
 					if ( null === startX || ( ! moved && Math.abs( e.clientX - startX ) < 4 ) ) { return; }
 					moved = true;
 					card.classList.add( 'is-dragging' );
-					var box = card.getBoundingClientRect();
-					set( ( e.clientX - box.left ) / box.width * 100 );
+					set( at( e.clientX ) );
 				} );
 				var end = function () {
+					if ( null !== startX && moved ) { rest = cut; }
 					startX = null;
 					card.classList.remove( 'is-dragging' );
 				};
@@ -121,12 +163,11 @@
 				card.addEventListener( 'click', function ( e ) {
 					if ( e.target.closest( '.ms-ba__bar' ) ) { return; }
 					if ( moved ) { moved = false; return; }
-					touched = true;
-					set( cut > 50 ? 0 : 100 );
+					choose( rest > 50 ? 0 : 100, e );
 				} );
 				handle.addEventListener( 'keydown', function ( e ) {
 					var step = { ArrowLeft: -10, ArrowRight: 10, Home: -100, End: 100 }[ e.key ];
-					if ( step ) { e.preventDefault(); touched = true; set( cut + step ); }
+					if ( step ) { e.preventDefault(); choose( Math.max( 0, Math.min( 100, cut + step ) ) ); }
 				} );
 				// One short peek the first time the card is seen, to show that it can be dragged.
 				seen( card, .6, function () {

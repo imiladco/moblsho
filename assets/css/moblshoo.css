@@ -112,7 +112,7 @@ html{scroll-behavior:smooth}
 .ms .ms-ba__card>.ms-ba__after{clip-path:inset(0 calc(100% - var(--cut,0%)) 0 0);transition:transform .5s,clip-path .7s cubic-bezier(.65,0,.35,1)}
 .ms-ba__card:hover>img{transform:scale(1.03)}
 .ms-ba__card{--cut:0%;user-select:none;-webkit-user-select:none}
-.ms-ba__card:has(.ms-ba__handle){cursor:ew-resize}
+.ms-ba__card:has(.ms-ba__handle){cursor:pointer}
 .ms-ba__card img{-webkit-user-drag:none;pointer-events:none}
 .ms-ba__handle{position:absolute;top:0;bottom:0;left:var(--cut);width:44px;margin-left:-22px;touch-action:none;transition:left .7s cubic-bezier(.65,0,.35,1)}
 .ms-ba__handle::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:2px;background:#fff;box-shadow:0 0 12px rgb(0 0 0/.35)}
@@ -595,3 +595,7 @@ html{scroll-behavior:auto}
 .ms *,.ms *::before,.ms *::after{animation:none!important;transition:none!important}
 }
 .ms-t__stage{display:flow-root}
+/* Following the mouse: quick but not jumpy. */
+.ms .ms-ba__card.is-hovering>.ms-ba__after{transition:transform .5s,clip-path .18s ease-out}
+.ms-ba__card.is-hovering .ms-ba__handle{transition:left .18s ease-out}
+.ms-ba__card.is-hovering .ms-ba__handle::before{transition:none}
