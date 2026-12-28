@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Moblshoo Core
  * Description: ویجت‌های اختصاصی المنتور برای سایت مبل شو.
- * Version: 0.10.0
+ * Version: 0.11.0
  * Requires PHP: 7.4
  * Requires Plugins: elementor
  * Text Domain: moblshoo
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MOBLSHOO_VER', '0.10.0' );
+define( 'MOBLSHOO_VER', '0.11.0' );
 define( 'MOBLSHOO_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MOBLSHOO_URL', plugin_dir_url( __FILE__ ) );
 
@@ -39,7 +39,7 @@ add_action(
 	'elementor/widgets/register',
 	function ( $manager ) {
 		require_once MOBLSHOO_DIR . 'includes/class-widget.php';
-		$widgets = array( 'header', 'hero', 'heading', 'features', 'before-after', 'services', 'compare', 'testimonials', 'brands', 'coverage', 'faq', 'order', 'cta', 'footer', 'button', 'list' );
+		$widgets = array( 'header', 'hero', 'heading', 'features', 'before-after', 'services', 'compare', 'testimonials', 'brands', 'coverage', 'faq', 'order', 'cta', 'footer', 'button', 'list', 'social' );
 		foreach ( $widgets as $file ) {
 			require_once MOBLSHOO_DIR . 'includes/widgets/class-' . $file . '.php';
 			$class = 'Moblshoo_' . str_replace( '-', '_', ucwords( $file, '-' ) );

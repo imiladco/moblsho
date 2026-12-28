@@ -324,12 +324,6 @@ cols = section([wrap([
 
 
 # ---------------------------------------------------------------- footer: bottom band
-def social(label, ico, bg, color):
-    return box([icon(ico, 25, color=color)],
-               {"width": 72, "height": 72, "background": bg, "align_items": "center", "justify_content": "center"},
-               mobile={"width": 48, "height": 48}, hover={"background": GREEN}, href="#", title=label)
-
-
 brand = wrap([
     box([image("logo-mark", css={"width": 44, "height": "auto"}),
          box([heading("مبل شو", "h3", css={"font_size": 24, "font_weight": "800", "color": WHITE}, mobile={"font_size": 18}),
@@ -337,8 +331,10 @@ brand = wrap([
                    css={"font_size": 20, "color": "#c9c5cb", "line_height": 1.6}, mobile={"font_size": 13, "line_height": 2.0})],
              {"flex_direction": "column", "align_items": "flex-start", "gap": 4, "max_width": 820})],
         {"align_items": "flex-start", "gap": 24}, mobile={"gap": 14}, title="برند"),
-    box([social("اینستاگرام", "instagram", WHITE, INK), social("فیسبوک", "facebook", BLUE, WHITE), social("واتساپ", "whatsapp", WHITE, INK)],
-        {"gap": 16}, title="شبکه‌ها"),
+    {"id": uid(), "elType": "widget", "widgetType": "ms-social", "elements": [], "isInner": False, "settings": {
+        "items": [{"_id": "msinsta", "network": "instagram"}, {"_id": "msfaceb", "network": "facebook", "background": BLUE, "color": WHITE},
+                  {"_id": "mswhats", "network": "whatsapp"}],
+        "icon_color_hover": WHITE, "box_color_hover": GREEN, "_element_width": "auto"}},
 ], {"padding": [56, 0, 40, 0], "gap": 32}, tablet={"flex_direction": "column", "align_items": "flex-start"},
     mobile={"flex_direction": "column", "align_items": "flex-start", "padding": [32, 0, 24, 0], "gap": 24})
 

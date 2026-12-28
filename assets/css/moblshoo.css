@@ -635,3 +635,11 @@ html{scroll-behavior:auto}
 .ms-list--line-yes .ms-list__link{position:relative;display:inline-block}
 .ms-list--line-yes a.ms-list__link::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:currentColor;scale:0 1;transition:scale .25s}
 .ms-list--line-yes a.ms-list__link:is(:hover,:focus-visible,[aria-current])::after{scale:1 1}
+
+/* Social links widget */
+.ms-social{display:flex;flex-wrap:wrap;gap:16px;margin:0!important;padding:0!important;list-style:none}
+.ms-social li{margin:0}
+.ms-social__link{display:flex;align-items:center;justify-content:center;width:72px;height:72px;background:#fff;color:#0c090c;transition:background-color .25s,color .25s,transform .25s}
+a.ms-social__link:hover{background:#2dca87;color:#fff;transform:translateY(-3px)}
+.ms-social__link svg{width:25px;height:25px}
+@media (max-width:767px){.ms-social__link{width:48px;height:48px}}
