@@ -183,7 +183,7 @@ prices = band([head("tariff", "تعرفه", C["tariff_title"], C["tariff_text"])
 types = band([
     head(C["types_icon"], "انواع", C["types_title"], C["types_text"]),
     widget("ms-features", {"variant": "tile", "items": items([
-        {"icon": "", "icon_custom": img(i), "title": t, "text": x} for i, t, x in C["types"]])}),
+        {"icon": "", "icon_custom": img(i), "title": t, "text": x} for i, t, x in C["types"]]), "_css_classes": "ms-tiles-%d" % len(C["types"])}),
     fx(col([p(C["material_question"], 13),
             p(C["material_answer"], 16, DARK, mobile={"font_size": 14}, font_weight="800", width="100%")],
            {"gap": 12, "width": "100%", "padding": [32, 28, 32, 28], "border_width": 1, "border_style": "solid", "border_color": LINE},
