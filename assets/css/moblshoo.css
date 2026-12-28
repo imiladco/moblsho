@@ -160,7 +160,7 @@ html{scroll-behavior:smooth}
 
 /* Testimonials */
 .ms-t__stage{position:relative;min-height:260px}
-.ms-t__slides{display:grid;width:646px;max-width:100%;margin-inline:auto;position:relative;z-index:1}
+.ms-t__slides{overflow-x:clip;display:grid;width:646px;max-width:100%;margin-inline:auto;position:relative;z-index:1}
 .ms-t__slide{grid-area:1/1;display:flex;flex-direction:column;align-items:center;margin-top:30px!important;padding:0 40px 24px!important;border:1px solid var(--ms-accent,#2dca87);background:var(--ms-card,#fff);text-align:center;opacity:0;visibility:hidden;transform:translateX(-40px) scale(.96);transition:opacity .5s,transform .5s,visibility .5s}
 .ms-t__slide.is-active{opacity:1;visibility:visible;transform:none}
 .ms-t__who{display:flex;align-items:center;gap:14px;margin-top:-30px;padding:0 34px;background:var(--ms-card,#fff);text-align:right;line-height:1.5}
