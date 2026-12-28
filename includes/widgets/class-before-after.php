@@ -21,6 +21,7 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 		$this->repeater_field( 'items', 'نمونه‌ها', $r, $items, '{{{ name }}}' );
 		$this->field( 'label_before', 'برچسب قبل', 'قبل' );
 		$this->field( 'label_after', 'برچسب بعد', 'بعد' );
+		$this->add_control( 'rotate', array( 'label' => 'دکمه چرخش نمونه‌ها', 'type' => \Elementor\Controls_Manager::SWITCHER ) );
 		$this->end_controls_section();
 		$this->color_controls( array( 'card' => 'پس‌زمینه کنترل', 'title' => 'متن کنترل' ) );
 		$this->type_controls( array( 'ms-ba__label' => 'برچسب' ) );
@@ -28,7 +29,8 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		echo '<div class="ms ms-ba">';
+		$rotate = 'yes' === ( $s['rotate'] ?? '' );
+		echo '<div class="ms ms-ba' . ( $rotate ? ' ms-ba--rotate' : '' ) . '">';
 		foreach ( $s['items'] as $item ) {
 			$has_after = ! empty( $item['after']['url'] );
 			$name      = $item['name'] ?? '';
@@ -50,6 +52,9 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 				</figcaption>
 				<?php
 			echo '</figure>';
+		}
+		if ( $rotate ) {
+			echo '<button type="button" class="ms-ba__next" aria-label="' . esc_attr( 'نمونه‌ی بعدی' ) . '"><span class="ms-ico">' . $this->svg( 'chev-l-sm' ) . '</span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		echo '</div>';
 	}

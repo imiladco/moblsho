@@ -749,7 +749,7 @@ a.ms-list__link:hover{translate:-4px 0}
 }
 .ms-works-card{background:linear-gradient(143deg,#fff,#e9ecf9 64%,#fff 64.2%)}
 .ms-works-art{align-self:flex-end!important;translate:-32px 0;transition:translate .5s cubic-bezier(.2,.7,.2,1)}
-.ms-works-card:hover .ms-works-art{translate:0 0}
+.ms-works-card:hover .ms-works-art{translate:57px 0}
 .ms-features--line .ms-feature__icon svg{width:28px;height:28px}
 .ms-features.ms-features--steps .ms-feature__icon{grid-column:1;grid-row:2;margin:0}
 .ms-features.ms-features--steps .ms-feature__icon svg{width:22px;height:22px}
@@ -759,3 +759,119 @@ a.ms-list__link:hover{translate:-4px 0}
 .ms-crumbs .ms-list__link{color:#79697b;text-decoration:none}
 .ms-crumbs a.ms-list__link:hover{color:#2141bc}
 .ms-crumbs li:last-child a.ms-list__link{color:#0c090c}
+
+/* ---------- Inner page: PDF details ---------- */
+.ms-table tbody :is(th,td){padding-block:25px}
+.ms .ms-areas__tab{font-size:13px}
+.ms-ba--rotate{position:relative}
+.ms .ms-ba__next{position:absolute;left:-28px;top:50%;z-index:3;width:56px;height:56px;margin-top:-28px;padding:0;border:0;border-radius:0;background:#2141bc;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .25s,width .3s,left .3s}
+.ms .ms-ba__next:is(:hover,:focus-visible){background:#072ac8;color:#fff;width:68px;left:-40px}
+
+/* ---------- Inner page: motion ---------- */
+.ms-fx-intro>*{animation:ms-rise .8s cubic-bezier(.2,.7,.2,1) backwards}
+.ms-fx-intro>:nth-child(2){animation-delay:.1s}
+.ms-fx-intro>:nth-child(3){animation-delay:.2s}
+
+/* photos: curtain on load; zoom, frame and shine on hover */
+.ms-fx-photo{position:relative;overflow:hidden}
+.ms-fx-photo img{clip-path:inset(0);transition:scale .9s cubic-bezier(.2,.7,.2,1),filter .5s;animation:ms-curtain 1.2s cubic-bezier(.77,0,.18,1) backwards}
+.ms-fx-tiles>:nth-child(2) img{animation-delay:.14s}
+.ms-fx-tiles>:nth-child(3){animation:ms-rise .9s .28s cubic-bezier(.2,.7,.2,1) backwards}
+.ms-fx-tiles>:nth-child(4) img{animation-delay:.42s}
+@keyframes ms-curtain{from{clip-path:inset(100% 0 0 0);scale:1.3}}
+.ms-fx-photo::after{content:"";position:absolute;inset:auto;pointer-events:none;border:1px solid #fff;top:var(--ms-top,16px);bottom:16px;left:16px;right:16px;opacity:0;scale:1.08;transition:opacity .35s,scale .5s cubic-bezier(.2,.7,.2,1)}
+.ms-fx-photo:hover::after{opacity:.9;scale:1}
+.ms-fx-photo:hover img{scale:1.09;filter:saturate(1.15) brightness(1.04)}
+.ms-fx-tiles:hover .ms-fx-photo:not(:hover) img{filter:grayscale(.7) brightness(.92)}
+.ms-fx-tiles>:nth-child(1){--ms-top:36px}
+.ms-fx-tiles>:nth-child(2){--ms-top:84px}
+.ms-fx-tiles>:nth-child(4){--ms-top:60px}
+
+/* works card: fills with blue, the sofa slides in */
+.ms-works-card{position:relative;isolation:isolate;overflow:hidden}
+.ms-works-card::before{content:"";position:absolute;inset:0;z-index:-1;background:#2141bc;clip-path:circle(0 at var(--mx,50%) var(--my,100%));transition:clip-path .7s cubic-bezier(.65,0,.35,1)}
+.ms-works-card:hover::before{clip-path:circle(150% at var(--mx,50%) var(--my,100%))}
+.ms-works-art{transition:translate .5s cubic-bezier(.2,.7,.2,1),filter .45s,scale .6s cubic-bezier(.3,1.6,.5,1)!important;animation:ms-bob 5s ease-in-out infinite}
+.ms-works-card:hover .ms-works-art{filter:brightness(0) invert(1);scale:1.08}
+@keyframes ms-bob{50%{transform:translateY(-10px)}}
+.ms-works-card .ms-button{transition:color .4s}
+.ms-works-card:hover .ms-button,.ms-works-card:hover .ms-button__icon{color:#fff!important}
+
+/* links: the underline redraws */
+.ms-link-line .ms-button{border-bottom:0;background:linear-gradient(currentColor,currentColor) right bottom/100% 2px no-repeat!important}
+.ms-link-phone .ms-button{background-image:linear-gradient(#22b8e8,#22b8e8)!important}
+.ms-link-line .ms-button:hover{animation:ms-redraw .6s cubic-bezier(.65,0,.35,1)}
+@keyframes ms-redraw{0%{background-size:100% 2px;background-position:left bottom}49%{background-size:0 2px;background-position:left bottom}50%{background-size:0 2px;background-position:right bottom}100%{background-size:100% 2px;background-position:right bottom}}
+.ms-link-phone .ms-button:hover .ms-button__icon{animation:ms-ring .6s}
+.ms-fx-more .ms-button:hover::after{animation:ms-nudge .8s ease-in-out infinite}
+@keyframes ms-nudge{50%{translate:-10px 0}}
+
+/* facts: the line runs across; the highlight follows the pointer */
+.ms-features--line .ms-feature{position:relative;transform:none!important}
+.ms-features--line .ms-feature:is(:hover,.is-active){border-color:var(--ms-line,#e7e4e7)}
+.ms-features--line .ms-feature::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--ms-brand,#2141bc);scale:0 1;transform-origin:left;transition:scale .5s cubic-bezier(.65,0,.35,1)}
+.ms-features--line .ms-feature:is(:hover,.is-active)::after{scale:1 1;transform-origin:right}
+.ms-features--line .ms-feature__title{transition:color .3s,translate .35s}
+.ms-features--line .ms-feature:hover .ms-feature__title{translate:-6px 0}
+.ms-features--line:hover .ms-feature.is-active:not(:hover)::after{scale:0 1}
+.ms-features--line:hover .ms-feature.is-active:not(:hover) .ms-feature__icon{color:#79697b}
+.ms-features--line:hover .ms-feature.is-active:not(:hover) .ms-feature__title{color:var(--ms-title,#0c090c)}
+
+/* price rows */
+.ms-table tbody :is(th,td){transition:color .25s,box-shadow .3s,font-size .25s cubic-bezier(.3,1.8,.5,1)}
+.ms-table tbody tr:hover>:is(th,td){color:#2141bc}
+.ms-table tbody tr:hover>th{box-shadow:inset -4px 0 0 #2141bc;font-weight:800}
+.ms-table tbody tr:hover>td:last-child{font-size:21px;font-weight:800}
+
+/* note: a light travels round the border */
+@property --ms-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ms-fx-glow{position:relative}
+.ms-fx-glow::before{content:"";position:absolute;inset:-1px;padding:2px;pointer-events:none;background:conic-gradient(from var(--ms-a),transparent 0 70%,#22b8e8 85%,#2141bc 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ms-spin 5s linear infinite}
+@keyframes ms-spin{to{--ms-a:360deg}}
+
+/* furniture types: pointer light, lifted icon, bar */
+.ms-features--tile .ms-feature{position:relative;overflow:hidden;background-image:radial-gradient(260px circle at var(--mx,-300px) var(--my,-300px),rgb(33 65 188/.11),transparent 70%)}
+.ms-features--tile .ms-feature::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#22b8e8,#2141bc);scale:0 1;transform-origin:right;transition:scale .5s cubic-bezier(.65,0,.35,1)}
+.ms-features--tile .ms-feature:hover::after{scale:1 1}
+.ms-features--tile .ms-feature__icon img{transition:translate .5s cubic-bezier(.3,1.8,.5,1),scale .5s cubic-bezier(.3,1.8,.5,1),filter .3s}
+.ms-features--tile .ms-feature:hover .ms-feature__icon img{translate:-14px -4px;scale:1.25;filter:invert(20%) sepia(80%) saturate(2400%) hue-rotate(219deg)}
+.ms-features--tile .ms-feature__title{transition:color .3s}
+.ms-features--tile .ms-feature:hover .ms-feature__title{color:#2141bc}
+
+/* steps */
+.ms-features.ms-features--steps .ms-feature{position:relative;transition:background-color .4s,translate .4s}
+.ms-features--steps .ms-feature::after{content:"";position:absolute;top:0;left:16px;right:16px;height:3px;background:#2141bc;scale:0 1;transform-origin:right}
+.ms-features--steps .ms-feature.is-done::after{scale:1 1;opacity:.25}
+.ms-features--steps .ms-feature.is-on{background:#f5f7fd;translate:0 -6px}
+.ms-features--steps .ms-feature.is-on::after{animation:ms-fill 1.8s linear forwards}
+@keyframes ms-fill{to{scale:1 1}}
+.ms-features--steps .ms-feature.is-on::before{background-image:linear-gradient(#2141bc 30%,#22b8e8)}
+.ms-features--steps .ms-feature__icon,.ms-features--steps .ms-feature__title{transition:color .3s,rotate .4s cubic-bezier(.3,1.8,.5,1),scale .4s cubic-bezier(.3,1.8,.5,1)}
+.ms-features--steps .ms-feature.is-on .ms-feature__icon{color:#2141bc;rotate:-10deg;scale:1.3}
+.ms-features--steps .ms-feature.is-on .ms-feature__title{color:#2141bc}
+
+/* neighbourhoods: cascade, default pick, pointer light, pin drop */
+.ms-areas__panel li:nth-child(2){animation-delay:.05s}
+.ms-areas__panel li:nth-child(3){animation-delay:.1s}
+.ms-areas__panel li:nth-child(4){animation-delay:.15s}
+.ms-areas__panel li:nth-child(5){animation-delay:.2s}
+.ms-areas__panel li:nth-child(6){animation-delay:.25s}
+.ms-areas__panel li:nth-child(n+7){animation-delay:.3s}
+.ms-areas__card{position:relative;overflow:hidden;background-image:radial-gradient(170px circle at var(--mx,-300px) var(--my,-300px),rgb(33 65 188/.13),transparent 70%)}
+.ms-areas__panel li:first-child .ms-areas__card{border-color:#2141bc;font-weight:700}
+.ms-areas__panel li:first-child .ms-ico{color:#2141bc}
+.ms-areas__panel ul:hover li:first-child:not(:hover) .ms-areas__card{border-color:var(--ms-line,#e7e4e7);font-weight:400}
+.ms-areas__panel ul:hover li:first-child:not(:hover) .ms-ico{color:#79697b}
+.ms-areas__card:hover .ms-ico{animation:ms-pin .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ms-pin{30%{translate:0 -16px}60%{translate:0 2px}80%{translate:0 -6px}}
+.ms .ms-areas__tab[aria-selected="true"]{animation:ms-tab .35s ease-out}
+@keyframes ms-tab{from{border-bottom-color:transparent;translate:0 4px}}
+
+@media (max-width:767px){
+.ms .ms-ba__next{display:none}
+.ms-fx-photo::after{display:none}
+.ms-features.ms-features--steps .ms-feature.is-on{translate:none}
+}
+@media (prefers-reduced-motion:reduce){
+.ms-fx-intro>*,.ms-fx-tiles>*,.ms-fx-photo img,.ms-works-art,.ms-fx-glow::before,.ms-link-line .ms-button{animation:none!important}
+}

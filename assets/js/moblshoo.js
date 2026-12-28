@@ -374,7 +374,7 @@
 	}
 
 	// Sections below the fold rise into place as they are reached. Without JS nothing is hidden.
-	var REVEAL = '.ms-head, .ms-feature, .ms-ba, .ms-services > li, .ms-flip, .ms-t, .ms-brands > li, .ms-map, .ms-panel, .ms-faq__item, .ms-cta, .ms-footer__cols > *, .ms-footer__about, .ms-order, .ms-fx-rise';
+	var REVEAL = '.ms-head, .ms-feature, .ms-ba, .ms-services > li, .ms-flip, .ms-t, .ms-brands > li, .ms-map, .ms-panel, .ms-faq__item, .ms-cta, .ms-footer__cols > *, .ms-footer__about, .ms-order, .ms-fx-rise, .ms-table tbody tr';
 	var observer = window.IntersectionObserver && new IntersectionObserver( function ( entries ) {
 		var order = 0;
 		entries.forEach( function ( entry ) {
@@ -416,6 +416,86 @@
 			} );
 		} );
 		if ( tabs.length ) { show( 0 ); }
+	};
+
+	var editing = function () { return document.body.classList.contains( 'elementor-editor-active' ); };
+
+	// Sample carousel: the side button moves the first card to the end; the others slide into place.
+	init[ '.ms-ba__next' ] = function ( button ) {
+		var el = button.parentNode, busy = false;
+		button.addEventListener( 'click', function () {
+			var cards = all( el, '.ms-ba__card' );
+			if ( busy || cards.length < 2 ) { return; }
+			var from = cards.map( function ( c ) { return c.getBoundingClientRect().left; } );
+			el.insertBefore( cards[ 0 ], button );
+			if ( calm() || ! el.animate ) { return; }
+			busy = true;
+			cards.forEach( function ( card, i ) {
+				var dx = from[ i ] - card.getBoundingClientRect().left;
+				card.animate( i ? [ { transform: 'translateX(' + dx + 'px)' }, { transform: 'none' } ] : [ { opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' } ], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)' } ).onfinish = function () { busy = false; };
+			} );
+		} );
+	};
+
+	// A soft light that follows the pointer.
+	var spot = function ( el ) {
+		el.addEventListener( 'pointermove', function ( e ) {
+			var card = e.target.closest( '.ms-feature, .ms-areas__card' ) || el;
+			var box = card.getBoundingClientRect();
+			card.style.setProperty( '--mx', e.clientX - box.left + 'px' );
+			card.style.setProperty( '--my', e.clientY - box.top + 'px' );
+		} );
+	};
+	init[ '.ms-features--tile' ] = spot;
+	init[ '.ms-areas__panel' ] = spot;
+	init[ '.ms-fx-spot' ] = spot;
+
+	// Steps light up one after another while on screen; the pointer takes over.
+	init[ '.ms-features--steps' ] = function ( el ) {
+		var steps = all( el, '.ms-feature' ), at = -1, held = false, visible = false;
+		if ( calm() || editing() || ! window.IntersectionObserver ) { return; }
+		var light = function ( index ) {
+			at = index;
+			steps.forEach( function ( s, i ) { s.classList.toggle( 'is-on', i === index ); s.classList.toggle( 'is-done', i < index ); } );
+		};
+		setInterval( function () { if ( visible && ! held ) { light( ( at + 1 ) % steps.length ); } }, 1800 );
+		new IntersectionObserver( function ( entries ) {
+			visible = entries[ 0 ].isIntersecting;
+			if ( visible && at < 0 ) { light( 0 ); }
+		}, { threshold: 0.4 } ).observe( el );
+		steps.forEach( function ( s, i ) { s.addEventListener( 'pointerenter', function () { held = true; light( i ); } ); } );
+		el.addEventListener( 'pointerleave', function () { held = false; } );
+	};
+
+	// Prices run up from zero when first seen.
+	init[ '.ms-fx-count' ] = function ( el ) {
+		var text = el.textContent.trim(), to = parseInt( latin( text ).replace( /\D/g, '' ), 10 );
+		if ( calm() || editing() || ! to ) { return; }
+		seen( el, 0.6, function () {
+			var start = null;
+			var step = function ( now ) {
+				start = start || now;
+				var t = Math.min( 1, ( now - start ) / 1400 );
+				var value = String( Math.round( to * ( 1 - Math.pow( 1 - t, 3 ) ) / 10000 ) * 10000 ).replace( /\B(?=(\d{3})+$)/g, ',' );
+				el.textContent = t < 1 ? fa( value ) : text;
+				if ( t < 1 ) { requestAnimationFrame( step ); }
+			};
+			requestAnimationFrame( step );
+		} );
+	};
+
+	// The photos drift at different speeds while the page scrolls.
+	init[ '.ms-fx-tiles' ] = function ( el ) {
+		if ( calm() || editing() || ! matchMedia( '(min-width:768px)' ).matches ) { return; }
+		var tiles = all( el, '.ms-fx-photo, .ms-works-card' ), waiting = false;
+		var move = function () {
+			waiting = false;
+			var box = el.getBoundingClientRect();
+			var t = Math.max( -1, Math.min( 1, ( box.top + box.height / 2 - innerHeight / 2 ) / innerHeight ) );
+			tiles.forEach( function ( tile, i ) { tile.style.translate = '0 ' + ( t * ( i % 2 ? 44 : -20 ) ).toFixed( 1 ) + 'px'; } );
+		};
+		addEventListener( 'scroll', function () { if ( ! waiting ) { waiting = true; requestAnimationFrame( move ); } }, { passive: true } );
+		move();
 	};
 
 	var boot = function ( root ) {

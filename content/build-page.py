@@ -60,7 +60,7 @@ def band(children, bg=None, top=80, bottom=80, title=None, css_id=None, gap=40):
 
 
 def head(ico, strong, light, sub, on_dark=False):
-    title = widget("heading", {"title": "<strong>%s</strong> %s" % (strong, light), "header_size": "h2", "_element_width": "auto",
+    title = widget("heading", {"title": ("<strong>%s</strong> %s" % (strong, light)) if strong else light, "header_size": "h2", "_element_width": "auto",
                                "title_color": "#ffffff" if on_dark else DARK, "typography_typography": "custom",
                                "typography_font_size": px(24), "typography_font_size_mobile": px(18), "typography_font_weight": "400",
                                "typography_line_height": {"unit": "em", "size": 1.6}})
@@ -98,11 +98,12 @@ title = col([
       16, mobile={"font_size": 14}, text_align="center"),
     button("سفارش آنلاین", ORDER_URL, "store-blue", "ms-link-line"),
 ], {"align_items": "center", "gap": 16, "width": "100%"}, title="تیتر صفحه")
+fx(title, "ms-fx-intro")
 
 
 def photo(name, offset):
     return fx(col([image(name, css={"width": "100%", "height": 456, "object_fit": "cover"}, mobile={"height": 230})],
-                  {"width": "23%", "padding": [offset, 0, 0, 0]}, mobile={"width": "48%", "padding": [0, 0, 0, 0]}), "ms-fx-zoom", "ms-fx-rise")
+                  {"width": "23%", "padding": [offset, 0, 0, 0]}, mobile={"width": "48%", "padding": [0, 0, 0, 0]}), "ms-fx-photo")
 
 
 works_card = fx(col([
@@ -110,14 +111,15 @@ works_card = fx(col([
     button("نمونه کار ها", "#works"),
 ], {"align_items": "center", "justify_content": "space-between", "width": "23%", "height": 456, "padding": [72, 0, 40, 0],
     "border_width": 1, "border_style": "solid", "border_color": BRAND, "overflow": "hidden"},
-    mobile={"width": "48%", "height": 230, "padding": [32, 0, 16, 0]}, title="کارت نمونه کار"), "ms-fx-card", "ms-fx-rise", "ms-works-card")
+    mobile={"width": "48%", "height": 230, "padding": [32, 0, 16, 0]}, title="کارت نمونه کار"), "ms-works-card", "ms-fx-spot")
 
-tiles = box([photo("work-1", 16), photo("work-2", 40), works_card,
-             photo("work-3", 16)],
+tiles = box([photo("work-1", 20), photo("work-2", 68), works_card,
+             photo("work-3", 44)],
             {"align_items": "flex-start", "justify_content": "space-between", "width": "100%"},
             mobile={"flex_wrap": "wrap", "gap": 12}, title="تصاویر")
+fx(tiles, "ms-fx-tiles")
 
-facts = widget("ms-features", {"variant": "line", "items": items([
+facts = widget("ms-features", {"_margin": pad(40, 0, 0, 0), "_margin_mobile": pad(0, 0, 0, 0), "variant": "line", "items": items([
     dict(icon("home-in"), kicker="بدون نیاز به جابه‌جایی", title="مبلمان در منزل شما شسته می‌شود؛ بدون دردسر حمل‌ونقل"),
     dict(icon("swatch"), kicker="شست‌وشو متناسب با جنس مبل", title="روش شست‌وشو و شوینده براساس جنس و بافت مبلمان انتخاب می‌شود", active="yes"),
     dict(icon("spray"), kicker="لکه‌گیری تخصصی", title="نوع لکه و وضعیت پارچه بررسی می‌شود تا روش مناسب لکه‌گیری به کار رود"),
@@ -129,12 +131,12 @@ intro = band([crumbs, title, tiles, facts], top=32, bottom=80, title="معرفی
 # ---- portfolio
 works = band([
     head("works", "نمونه‌کارهای", "مبل‌شویی", "تصاویر واقعی از خدمات شست‌وشوی مبلمان در محل و کیفیت اجرای کار تیم مبل‌شو.", on_dark=True),
-    widget("ms-before-after", {"items": items([
+    widget("ms-before-after", {"rotate": "yes", "items": items([
         {"name": "صندلی", "before": img("chair-before"), "after": {"url": "", "id": ""}},
         {"name": "موکت", "before": img("carpet-before"), "after": img("carpet-after")},
         {"name": "مبل", "before": img("sofa-before"), "after": {"url": "", "id": ""}},
     ])}),
-], bg="#0c090c", title="نمونه کارها", css_id="works")
+], bg="#0c090c", top=92, bottom=92, title="نمونه کارها", css_id="works")
 
 # ---- price table and its note
 price_table = widget("ms-table", {"caption": "تعرفه شست‌وشوی مبلمان", "rows": items([
@@ -146,7 +148,10 @@ price_table = widget("ms-table", {"caption": "تعرفه شست‌وشوی مب�
 
 
 def fact(label, value, unit=""):
-    row = [p(value, 18, DARK, font_weight="800")] + ([p(unit, 14)] if unit else [])
+    row = [p(value, 18, DARK, font_weight="800")]
+    if unit:
+        fx(row[0], "ms-fx-count")
+        row.append(p(unit, 14))
     return col([p(label, 13), box(row, {"gap": 8, "align_items": "center"})], {"align_items": "center", "width": "33%"}, mobile={"width": "100%"})
 
 
@@ -165,9 +170,9 @@ note = fx(col([
          fact("حداقل سفارش با دستگاه کارچر", "۳,۵۰۰,۰۰۰", "تومان")], {"width": "100%"}, mobile={"flex_wrap": "wrap", "gap": 16}),
     box([], {"width": "100%", "height": 1, "min_height": 1, "background": LINE}),
     box([aside("برای اطلاع از هزینه دقیق سفارش", "با کارشناسان مبل شو در ارتباط باشید"),
-         button("استعلام هزینه", PHONE_URL, "phone-cyan", "ms-link-line", color=DARK, chevron=False)], BETWEEN, mobile={"flex_wrap": "wrap"}),
-], {"gap": 32, "width": "100%", "padding": [40, 40, 32, 40], "border_width": 1, "border_style": "solid", "border_color": "#22b8e8"},
-    mobile={"padding": [20, 16, 20, 16], "gap": 20}, title="توضیح هزینه"), "ms-fx-rise")
+         button("استعلام هزینه", PHONE_URL, "phone-cyan", "ms-link-line ms-link-phone", color=DARK, chevron=False)], BETWEEN, mobile={"flex_wrap": "wrap"}),
+], {"gap": 40, "width": "100%", "padding": [56, 48, 48, 48], "border_width": 1, "border_style": "solid", "border_color": "#22b8e8"},
+    mobile={"padding": [20, 16, 20, 16], "gap": 20}, title="توضیح هزینه"), "ms-fx-rise", "ms-fx-glow")
 
 
 def article(title_text, body):
@@ -197,7 +202,7 @@ types = band([
               16, DARK, mobile={"font_size": 14}, font_weight="800", width="100%")],
            {"gap": 12, "width": "100%", "padding": [32, 28, 32, 28], "border_width": 1, "border_style": "solid", "border_color": LINE},
            title="جنس روکش"), "ms-fx-rise"),
-], bg="#fafafa", title="انواع مبلمان")
+], bg="#fafafa", top=92, bottom=92, title="انواع مبلمان")
 
 # ---- steps and the link to the comparison
 steps = band([
@@ -211,11 +216,11 @@ steps = band([
     ]), "_css_classes": "ms-fx-rise"}),
     box([aside("تفاوت دستگاه‌های شست‌وشو چیست؟", "با ویژگی‌ها و تفاوت دستگاه ایرانی و کارچر آلمان آشنا شوید"),
          button("مقایسه دستگاه‌ها", "/#compare", cls="ms-link-muted", color=DARK)], BETWEEN, mobile={"flex_wrap": "wrap"}),
-], bottom=40, title="مراحل")
+], top=92, bottom=40, title="مراحل")
 
 # ---- neighbourhoods
 areas = band([
-    head("pin", "محله‌های", "تحت پوشش مبل‌شو", "مناطق و محله‌های تحت پوشش خدمات مبل‌شویی در تهران را مشاهده کنید."),
+    head("pin", "", "محله‌های <strong>تحت پوشش</strong> مبل‌شو", "مناطق و محله‌های تحت پوشش خدمات مبل‌شویی در تهران را مشاهده کنید."),
     widget("ms-areas", {"items": items([
         {"name": "مرکز تهران", "hoods": "جنت آباد\nپونک\nفردوسی\nمرزداران\nچیتگر\nشهرک غرب\nیوسف آباد"},
         {"name": "شمال", "hoods": "تجریش\nنیاوران\nولنجک\nزعفرانیه\nالهیه"},
