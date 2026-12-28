@@ -29,6 +29,6 @@ page = band([
     col([title, p("خدمات موردنیاز خود را انتخاب کنید، اطلاعات و زمان پیشنهادی مراجعه را وارد کنید و درخواست خود را به‌صورت آنلاین ثبت کنید.",
                   18, mobile={"font_size": 13}, text_align="center", width="100%")], {"gap": 8, "width": "100%"}, title="عنوان"),
     widget("ms-order", {"layout": "boxed", "_margin": pad(24, 0, 0, 0), "_margin_mobile": pad(0, 0, 0, 0)}),
-], top=38, bottom=10, title="سفارش آنلاین", gap=28)
+], top=16, bottom=58, title="سفارش آنلاین", gap=28)
 
 print(json.dumps({"page": [page]}, ensure_ascii=False))
