@@ -36,14 +36,17 @@ class Moblshoo_Before_After extends Moblshoo_Widget {
 			$this->image( $item['before'] ?? array(), $name . ' - ' . $s['label_before'] );
 			if ( $has_after ) {
 				$this->image( $item['after'], $name . ' - ' . $s['label_after'], 'ms-ba__after' );
+				echo '<span class="ms-ba__handle" role="slider" tabindex="0" aria-label="' . esc_attr( 'مقایسه قبل و بعد ' . $name ) . '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i></i></span></span>';
 			}
 				?>
 				<figcaption class="ms-ba__bar">
 					<span class="ms-ba__label" aria-live="polite"><?php echo esc_html( $s['label_before'] ); ?></span>
+					<?php if ( $has_after ) : ?>
 					<span class="ms-ba__arrows">
 						<button type="button" class="ms-ba__btn" data-show="before" aria-label="<?php echo esc_attr( $s['label_before'] ); ?>" disabled><span class="ms-ico ms-flipx"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
-						<button type="button" class="ms-ba__btn" data-show="after" aria-label="<?php echo esc_attr( $s['label_after'] ); ?>"<?php echo $has_after ? '' : ' disabled'; ?>><span class="ms-ico"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
+						<button type="button" class="ms-ba__btn" data-show="after" aria-label="<?php echo esc_attr( $s['label_after'] ); ?>"><span class="ms-ico"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
 					</span>
+					<?php endif; ?>
 				</figcaption>
 				<?php
 			echo '</figure>';

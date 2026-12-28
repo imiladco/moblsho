@@ -8,7 +8,7 @@ class Moblshoo_Order extends Moblshoo_Widget {
 	public function get_title() { return 'فرم سفارش آنلاین'; }
 	public function get_icon() { return 'eicon-form-horizontal'; }
 	public function get_style_depends(): array { return array( 'moblshoo', 'moblshoo-order' ); }
-	public function get_script_depends(): array { return array( 'moblshoo-order' ); }
+	public function get_script_depends(): array { return array( 'moblshoo', 'moblshoo-order' ); }
 
 	/** The saved page holds live data (days, endpoints), so it is not element-cached. */
 	protected function is_dynamic_content(): bool { return true; }

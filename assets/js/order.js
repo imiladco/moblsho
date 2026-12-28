@@ -33,7 +33,7 @@
 		var C = JSON.parse( root.dataset.config ), P = C.prices;
 		var stepsBox = root.querySelector( '.steps' ), view = root.querySelector( '.inner' );
 		var S = { step: 0, sub: 0, services: [], device: '', seats: 5, cushion: false, cn: 0, chairs: 2, carpet: 6, moquette: 10, name: '', phone: '', address: '', offset: '', time: '', website: '', code: '', token: '', timer: 60, busy: false, error: '', done: null };
-		var tick = null, overlay = null;
+		var tick = null, overlay = null, screen = '', shownTotal = 0, checked = '';
 
 		var dayName = new Intl.DateTimeFormat( 'fa-IR-u-ca-persian', { weekday: 'long', month: 'long', day: 'numeric' } );
 		var days = [];
@@ -72,7 +72,7 @@
 			return '<div class="chips">' + list.map( function ( n ) { return button( 'set', 'data-k="' + key + '" data-n="' + n + '"', 'chip' + ( S[ key ] === n ? ' sel' : '' ), fa( n ) + ' ' + unit ); } ).join( '' ) + '</div>';
 		};
 		var nav = function ( back, label, act, disabled ) {
-			return '<div class="nav">' + ( back ? button( 'back', '', '', 'بازگشت' ) : '' ) + button( act, disabled || S.busy ? 'disabled' : '', 'go', ( S.busy ? 'لطفاً صبر کنید…' : label ) + ic( 'chev' ) ) + '</div>';
+			return '<div class="nav">' + ( back ? button( 'back', '', '', 'بازگشت' ) : '' ) + button( act, disabled || S.busy ? 'disabled' : '', 'go', ( S.busy ? 'لطفاً صبر کنید<i class="spin"></i>' : label + ic( 'chev' ) ) ) + '</div>';
 		};
 		var error = function () { return '<div class="err" role="alert">' + esc( S.error ) + '</div>'; };
 		var cardHead = function ( key, amount, unit ) {
@@ -139,19 +139,53 @@
 			}
 			if ( 2 === S.step ) {
 				return '<h3>تایید شماره موبایل</h3><p class="sub">کد ارسال شده به شماره <b>' + fa( S.phone ) + '</b>' + button( 'back', 'aria-label="ویرایش شماره"', '', ic( 'edit' ) ) + ' را در زیر وارد کنید</p>' +
-					'<div class="otp">' + [ 0, 1, 2, 3, 4 ].map( function ( n ) { return '<input maxlength="1" inputmode="numeric" data-i="' + n + '" value="' + ( S.code[ n ] ? fa( S.code[ n ] ) : '' ) + '" aria-label="رقم ' + fa( n + 1 ) + '">'; } ).join( '' ) + '</div>' +
+					'<div class="otp">' + [ 0, 1, 2, 3, 4 ].map( function ( n ) { return '<input maxlength="5" inputmode="numeric" autocomplete="' + ( n ? 'off' : 'one-time-code' ) + '" data-i="' + n + '" value="' + ( S.code[ n ] ? fa( S.code[ n ] ) : '' ) + '" aria-label="رقم ' + fa( n + 1 ) + '">'; } ).join( '' ) + '</div>' +
 					'<p class="timer">' + timerHtml() + '</p>' + ( C.sms ? '' : '<p class="timer">نسخه آزمایشی: پیامکی ارسال نمی‌شود و هر کد ۵ رقمی پذیرفته می‌شود.</p>' ) + error() + nav( true, 'تایید کد و ادامه', 'verify' );
 			}
 			return '<h3>اطلاعات را بررسی و ثبت نهایی را انجام دهید</h3>' + summary() + error() + nav( true, 'ثبت نهایی', 'submit' );
 		}
 
+		// The step headers are built once so that their progress lines can move smoothly.
+		stepsBox.innerHTML = STEPS.map( function ( s, n ) {
+			return '<div class="st"><div class="num">' + fa( n + 1 ) + '</div><div class="lb"><span class="mark"></span><span>' + ( 0 === n ? '۱ . ' : '' ) + s[ 0 ] + '</span></div><div class="bar"><i></i></div></div>';
+		} ).join( '' );
+
+		function countTotal() {
+			var el = view.querySelector( '.tot-live' );
+			if ( ! el ) { return; }
+			var from = shownTotal || total(), to = total(), start = null;
+			shownTotal = to;
+			if ( from === to || matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) { el.textContent = money( to ); return; }
+			var step = function ( now ) {
+				start = start || now;
+				var t = Math.min( 1, ( now - start ) / 400 );
+				el.textContent = money( Math.round( ( from + ( to - from ) * ( 1 - Math.pow( 1 - t, 3 ) ) ) / 1000 ) * 1000 );
+				if ( t < 1 && el.isConnected ) { requestAnimationFrame( step ); } else { el.textContent = money( to ); }
+			};
+			requestAnimationFrame( step );
+		}
+
 		function render() {
-			stepsBox.innerHTML = STEPS.map( function ( s, n ) {
+			Array.prototype.forEach.call( stepsBox.children, function ( box, n ) {
 				var done = !! S.done || n < S.step, on = ! S.done && n === S.step;
-				var width = done ? 100 : on ? ( 0 === n ? ( S.sub + 1 ) * 33.3 : 55 ) : 0;
-				return '<div class="st' + ( on ? ' on' : '' ) + ( done ? ' dn' : '' ) + '"><div class="num">' + fa( n + 1 ) + '</div><div class="lb">' + ic( done ? 'ok' : s[ 1 ] ) + '<span>' + ( 0 === n ? '۱ . ' : '' ) + s[ 0 ] + '</span></div><div class="bar"><i style="width:' + width + '%"></i></div></div>';
-			} ).join( '' );
+				box.className = 'st' + ( on ? ' on' : '' ) + ( done ? ' dn' : '' );
+				box.querySelector( '.mark' ).innerHTML = ic( done ? 'ok' : STEPS[ n ][ 1 ] );
+				box.querySelector( '.bar i' ).style.width = ( done ? 100 : on ? ( 0 === n ? ( S.sub + 1 ) * 33.3 : 55 ) : 0 ) + '%';
+			} );
+			// Keep the keyboard focus on the same control when a screen is redrawn.
+			var active = view.contains( document.activeElement ) ? document.activeElement.dataset : null;
+			var key = [ S.step, S.sub, !! S.done ].join( '.' ), changed = key !== screen;
+			screen = key;
 			view.innerHTML = html();
+			if ( changed ) {
+				view.classList.remove( 'ms-enter' );
+				void view.offsetWidth;
+				view.classList.add( 'ms-enter' );
+			} else if ( active && active.a ) {
+				var same = view.querySelector( '[data-a="' + active.a + '"]' + [ 'k', 'n', 'd' ].map( function ( k ) { return active[ k ] ? '[data-' + k + '="' + active[ k ] + '"]' : ''; } ).join( '' ) );
+				if ( same ) { same.focus( { preventScroll: true } ); }
+			}
+			countTotal();
 		}
 
 		function stopTimer() { clearInterval( tick ); tick = null; }
@@ -179,9 +213,15 @@
 			var first = 2 === step && view.querySelector( '.otp input' );
 			if ( first ) { first.focus( { preventScroll: true } ); }
 		}
-		function fail( message ) { S.error = message; render(); }
+		function fail( message ) {
+			S.error = message;
+			render();
+			var box = view.querySelector( '.err' );
+			if ( box ) { box.classList.add( 'shake' ); }
+		}
 
 		function api( route, body, done ) {
+			if ( S.busy ) { return; }
 			S.busy = true;
 			S.error = '';
 			render();
@@ -190,7 +230,10 @@
 				.then( function ( j ) { S.busy = false; done( j ); } )
 				.catch( function ( e ) {
 					S.busy = false;
+					if ( 'verify' === route ) { S.code = ''; }
 					fail( /[آ-ی]/.test( e.message ) ? e.message : 'ارتباط برقرار نشد. دوباره تلاش کنید.' );
+					var first = 'verify' === route && view.querySelector( '.otp input' );
+					if ( first ) { first.focus( { preventScroll: true } ); }
 				} );
 		}
 		function sendCode() {
@@ -227,22 +270,23 @@
 				if ( 0 === S.step && 0 === S.sub && ! needDevice() ) { go( 0, 2 ); } else if ( 0 === S.step && S.sub < 2 ) { go( 0, S.sub + 1 ); } else { go( S.step + 1 ); }
 			},
 			back: function () {
-				if ( 0 === S.step ) { go( 0, 2 === S.sub && ! needDevice() ? 0 : Math.max( 0, S.sub - 1 ) ); } else if ( 1 === S.step ) { go( 0, 2 ); } else { go( S.step - 1 ); }
+				if ( 0 === S.step ) { go( 0, 2 === S.sub && ! needDevice() ? 0 : Math.max( 0, S.sub - 1 ) ); } else if ( 1 === S.step ) { go( 0, 2 ); } else { go( 3 === S.step && checked ? 1 : S.step - 1 ); }
 			},
 			send: function () {
 				if ( ! S.name.trim() || ! S.address.trim() || ! S.offset || ! S.time ) { return fail( 'لطفا همه فیلدهای ستاره‌دار را پر کنید.' ); }
 				if ( ! /^09\d{9}$/.test( S.phone ) ) { return fail( 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.' ); }
+				if ( checked === S.phone ) { return go( 3 ); } // This number was already confirmed.
 				sendCode();
 			},
 			resend: sendCode,
 			verify: function () {
 				if ( S.code.length < 5 ) { return fail( 'کد ۵ رقمی را کامل وارد کنید.' ); }
-				api( 'verify', { phone: S.phone, code: S.code }, function ( j ) { S.token = j.token; go( 3 ); } );
+				api( 'verify', { phone: S.phone, code: S.code }, function ( j ) { S.token = j.token; checked = S.phone; go( 3 ); } );
 			},
 			submit: function () {
 				var body = { post: C.post, widget: C.widget, day: day() };
 				[ 'services', 'device', 'seats', 'cushion', 'cn', 'chairs', 'carpet', 'moquette', 'name', 'phone', 'address', 'offset', 'time', 'website', 'token' ].forEach( function ( k ) { body[ k ] = S[ k ]; } );
-				api( 'order', body, function ( j ) { S.done = j; render(); reveal(); } );
+				api( 'order', body, function ( j ) { S.done = j; checked = ''; render(); reveal(); } );
 			},
 			invoice: invoice,
 			reset: function () {
@@ -268,14 +312,24 @@
 				S[ d.m ] = isNaN( n ) || n < 1 ? 1 : Math.min( 10000, Math.round( n * 10 ) / 10 );
 				view.querySelector( '.tot-live' ).textContent = money( total() );
 			} else if ( undefined !== d.i ) {
-				var digit = en( t.value ).replace( /\D/g, '' ).slice( -1 );
-				t.value = digit ? fa( digit ) : '';
-				S.code = Array.prototype.map.call( view.querySelectorAll( '.otp input' ), function ( x ) { return en( x.value ); } ).join( '' );
-				if ( digit && t.nextElementSibling ) { t.nextElementSibling.focus(); }
+				var boxes = view.querySelectorAll( '.otp input' ), digits = en( t.value ).replace( /\D/g, '' );
+				// A whole code (paste or the keyboard's SMS suggestion) fills every box.
+				var at = digits.length >= 5 ? 0 : +d.i;
+				if ( digits.length < 5 ) { digits = digits.slice( -1 ); }
+				t.value = '';
+				digits.slice( 0, 5 - at ).split( '' ).forEach( function ( digit, n ) { boxes[ at + n ].value = fa( digit ); } );
+				S.code = Array.prototype.map.call( boxes, function ( x ) { return en( x.value ); } ).join( '' );
+				if ( digits ) { boxes[ Math.min( 4, at + digits.length ) ].focus(); }
+				if ( 5 === S.code.length && ! S.busy ) { actions.verify(); }
 			}
 		} );
 		root.addEventListener( 'keydown', function ( e ) {
 			var t = e.target;
+			if ( 'Enter' === e.key && 'INPUT' === t.tagName && 'checkbox' !== t.type ) {
+				e.preventDefault();
+				var main = view.querySelector( '.nav .go' );
+				if ( main && ! main.disabled ) { main.click(); }
+			}
 			if ( undefined !== t.dataset.i && 'Backspace' === e.key && ! t.value && t.previousElementSibling ) { t.previousElementSibling.focus(); }
 		} );
 		render();

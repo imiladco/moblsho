@@ -6,6 +6,36 @@
 	};
 	var all = function ( root, sel ) { return Array.prototype.slice.call( root.querySelectorAll( sel ) ); };
 
+	var calm = function () { return matchMedia( '(prefers-reduced-motion: reduce)' ).matches; };
+	/** Runs fn once when el is first scrolled into view. */
+	var seen = function ( el, threshold, fn ) {
+		if ( ! window.IntersectionObserver ) { return; }
+		var io = new IntersectionObserver( function ( entries ) {
+			if ( entries[ 0 ].isIntersecting ) { io.disconnect(); fn(); }
+		}, { threshold: threshold } );
+		io.observe( el );
+	};
+
+	var latin = function ( v ) {
+		return String( v ).replace( /[۰-۹]/g, function ( d ) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf( d ); } );
+	};
+	/** Counts a formatted price up or down, keeping its digits and separator. */
+	var countTo = function ( el, text ) {
+		var number = function ( v ) { return parseInt( latin( v ).replace( /\D/g, '' ), 10 ); };
+		var from = number( el.textContent ), to = number( text ), start = null;
+		var separator = ( String( text ).match( /[,٬،]/ ) || [ '' ] )[ 0 ], persian = /[۰-۹]/.test( text );
+		cancelAnimationFrame( el.msFrame );
+		if ( calm() || isNaN( from ) || isNaN( to ) || ! /^[\d۰-۹,٬، ]+$/.test( text ) ) { el.textContent = text; return; }
+		var step = function ( now ) {
+			start = start || now;
+			var t = Math.min( 1, ( now - start ) / 450 ), value = String( Math.round( ( from + ( to - from ) * ( 1 - Math.pow( 1 - t, 3 ) ) ) / 1000 ) * 1000 );
+			value = value.replace( /\B(?=(\d{3})+$)/g, separator );
+			el.textContent = t < 1 ? ( persian ? fa( value ) : value ) : text;
+			if ( t < 1 ) { el.msFrame = requestAnimationFrame( step ); }
+		};
+		el.msFrame = requestAnimationFrame( step );
+	};
+
 	var init = {
 		'.ms-header': function ( el ) {
 			var burger = el.querySelector( '.ms-burger' );
@@ -18,6 +48,14 @@
 		},
 
 		'.ms-hero': function ( el ) {
+			var art = el.querySelector( '.ms-hero__media img' );
+			if ( art && matchMedia( '(hover: hover) and (min-width: 1025px)' ).matches && ! calm() ) {
+				el.addEventListener( 'mousemove', function ( e ) {
+					var box = el.getBoundingClientRect();
+					art.style.translate = ( ( e.clientX - box.left ) / box.width - .5 ) * -18 + 'px ' + ( ( e.clientY - box.top ) / box.height - .5 ) * -10 + 'px';
+				} );
+				el.addEventListener( 'mouseleave', function () { art.style.translate = ''; } );
+			}
 			var tabs = all( el, '.ms-calc__tab' );
 			tabs.forEach( function ( tab ) {
 				tab.addEventListener( 'click', function () {
@@ -27,8 +65,12 @@
 					} );
 					var d = tab.dataset, has = !! d.from;
 					el.querySelector( '.ms-calc__caption' ).textContent = has ? d.caption : '';
-					el.querySelector( '[data-from]:not(button)' ).textContent = d.from;
-					el.querySelector( '[data-to]:not(button)' ).textContent = d.to;
+					countTo( el.querySelector( '[data-from]:not(button)' ), d.from );
+					countTo( el.querySelector( '[data-to]:not(button)' ), d.to );
+					var price = el.querySelector( '.ms-calc__price' );
+					price.classList.remove( 'is-new' );
+					void price.offsetWidth;
+					price.classList.add( 'is-new' );
 					el.querySelector( '.ms-calc__range' ).hidden = ! has;
 					el.querySelector( '.ms-calc__none' ).hidden = has;
 				} );
@@ -37,14 +79,60 @@
 
 		'.ms-ba': function ( el ) {
 			all( el, '.ms-ba__card' ).forEach( function ( card ) {
-				var buttons = all( card, '.ms-ba__btn' );
-				buttons.forEach( function ( button ) {
-					button.addEventListener( 'click', function () {
-						var after = 'after' === button.dataset.show;
-						card.classList.toggle( 'is-after', after );
-						card.querySelector( '.ms-ba__label' ).textContent = after ? card.dataset.after : card.dataset.before;
-						buttons.forEach( function ( b ) { b.disabled = b === button; } );
-					} );
+				var handle = card.querySelector( '.ms-ba__handle' );
+				if ( ! handle ) { return; } // No "after" picture: nothing to compare.
+				var buttons = all( card, '.ms-ba__btn' ), label = card.querySelector( '.ms-ba__label' );
+				var cut = 0, startX = null, moved = false, touched = false;
+				var set = function ( value ) {
+					cut = Math.max( 0, Math.min( 100, value ) );
+					card.style.setProperty( '--cut', cut + '%' );
+					card.style.setProperty( '--k', cut );
+					handle.setAttribute( 'aria-valuenow', Math.round( cut ) );
+					var after = cut > 50, text = after ? card.dataset.after : card.dataset.before;
+					if ( label.textContent !== text ) { label.textContent = text; }
+					buttons.forEach( function ( b ) { b.disabled = ( 'after' === b.dataset.show ) ? cut >= 100 : cut <= 0; } );
+				};
+				set( 0 );
+				buttons.forEach( function ( b ) {
+					b.addEventListener( 'click', function () { touched = true; set( 'after' === b.dataset.show ? 100 : 0 ); } );
+				} );
+				// A mouse drags anywhere; a finger drags the handle only, so swiping the row still works.
+				card.addEventListener( 'pointerdown', function ( e ) {
+					if ( e.target.closest( '.ms-ba__bar' ) || ( 'mouse' !== e.pointerType && ! e.target.closest( '.ms-ba__handle' ) ) ) { return; }
+					e.preventDefault();
+					touched = true;
+					startX = e.clientX;
+					moved = false;
+					card.setPointerCapture( e.pointerId );
+				} );
+				card.addEventListener( 'pointermove', function ( e ) {
+					if ( null === startX || ( ! moved && Math.abs( e.clientX - startX ) < 4 ) ) { return; }
+					moved = true;
+					card.classList.add( 'is-dragging' );
+					var box = card.getBoundingClientRect();
+					set( ( e.clientX - box.left ) / box.width * 100 );
+				} );
+				var end = function () {
+					startX = null;
+					card.classList.remove( 'is-dragging' );
+				};
+				card.addEventListener( 'pointerup', end );
+				card.addEventListener( 'pointercancel', end );
+				card.addEventListener( 'click', function ( e ) {
+					if ( e.target.closest( '.ms-ba__bar' ) ) { return; }
+					if ( moved ) { moved = false; return; }
+					touched = true;
+					set( cut > 50 ? 0 : 100 );
+				} );
+				handle.addEventListener( 'keydown', function ( e ) {
+					var step = { ArrowLeft: -10, ArrowRight: 10, Home: -100, End: 100 }[ e.key ];
+					if ( step ) { e.preventDefault(); touched = true; set( cut + step ); }
+				} );
+				// One short peek the first time the card is seen, to show that it can be dragged.
+				seen( card, .6, function () {
+					if ( calm() ) { return; }
+					setTimeout( function () { if ( ! touched ) { set( 38 ); } }, 400 );
+					setTimeout( function () { if ( ! touched ) { set( 0 ); } }, 1300 );
 				} );
 			} );
 		},
@@ -67,6 +155,18 @@
 		'.ms-t': function ( el ) {
 			var slides = all( el, '.ms-t__slide' ), nums = el.querySelector( '.ms-t__nums' );
 			var index = 0, timer = 0, count = slides.length;
+			// Words arrive one after another; they stay plain text for screen readers.
+			slides.forEach( function ( slide ) {
+				var quote = slide.querySelector( '.ms-t__quote' ), words = quote.textContent.trim().split( /\s+/ );
+				quote.textContent = '';
+				words.forEach( function ( word, n ) {
+					var span = document.createElement( 'span' );
+					span.textContent = word;
+					span.style.setProperty( '--i', n );
+					quote.appendChild( span );
+					quote.appendChild( document.createTextNode( ' ' ) );
+				} );
+			} );
 			if ( count < 2 ) { return; }
 
 			var pages = function () {
@@ -91,11 +191,14 @@
 				el.querySelector( '[data-step="-1"]' ).disabled = 0 === index;
 				el.querySelector( '[data-step="1"]' ).disabled = count - 1 === index;
 			};
-			var stop = function () { clearInterval( timer ); };
+			var stop = function () { clearInterval( timer ); el.classList.remove( 'is-playing' ); };
 			var play = function () {
 				stop();
 				var delay = +el.dataset.autoplay;
-				if ( delay && ! matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) {
+				if ( delay && ! calm() ) {
+					el.style.setProperty( '--ms-delay', delay + 's' );
+					void el.offsetWidth; // Restart the progress line.
+					el.classList.add( 'is-playing' );
 					timer = setInterval( function () { go( index + 1 ); }, delay * 1000 );
 				}
 			};
@@ -104,7 +207,7 @@
 				var button = e.target.closest( 'button' );
 				if ( ! button ) { return; }
 				go( button.dataset.step ? index + +button.dataset.step : +button.dataset.go );
-				play();
+				if ( timer ) { play(); }
 			} );
 			// Swipe on touch screens; in RTL the next slide comes from the left.
 			var startX = null;
@@ -120,6 +223,38 @@
 			el.addEventListener( 'focusout', play );
 			go( 0 );
 			play();
+		},
+
+		'.ms-faq': function ( el ) {
+			var items = all( el, '.ms-faq__item' );
+			var slide = function ( item, open ) {
+				var from = item.offsetHeight;
+				if ( item.msAnim ) { item.msAnim.cancel(); }
+				item.classList.toggle( 'is-closing', ! open );
+				if ( open ) { item.open = true; }
+				var to = open ? item.offsetHeight : item.querySelector( 'summary' ).offsetHeight;
+				item.style.overflow = 'hidden';
+				item.msAnim = item.animate( { height: [ from + 'px', to + 'px' ] }, { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' } );
+				item.msAnim.onfinish = function () {
+					item.open = open;
+					item.style.overflow = '';
+					item.classList.remove( 'is-closing' );
+					item.msAnim = null;
+				};
+			};
+			items.forEach( function ( item ) {
+				item.removeAttribute( 'name' ); // Closing the others is animated here instead.
+				item.querySelector( 'summary' ).addEventListener( 'click', function ( e ) {
+					if ( calm() || ! item.animate ) {
+						items.forEach( function ( other ) { if ( other !== item ) { other.open = false; } } );
+						return;
+					}
+					e.preventDefault();
+					var open = ! item.open || item.classList.contains( 'is-closing' );
+					if ( open ) { items.forEach( function ( other ) { if ( other !== item && other.open ) { slide( other, false ); } } ); }
+					slide( item, open );
+				} );
+			} );
 		},
 
 		'.ms-coverage': function ( el ) {
@@ -156,6 +291,44 @@
 		}
 	};
 
+	// Soft light that follows the pointer over cards.
+	if ( matchMedia( '(hover: hover)' ).matches ) {
+		document.addEventListener( 'pointermove', function ( e ) {
+			var card = e.target.closest && e.target.closest( '.ms-feature, .ms-service, .ms-brand' );
+			if ( ! card ) { return; }
+			var box = card.getBoundingClientRect();
+			card.style.setProperty( '--mx', e.clientX - box.left + 'px' );
+			card.style.setProperty( '--my', e.clientY - box.top + 'px' );
+		}, { passive: true } );
+	}
+
+	// Sections below the fold rise into place as they are reached. Without JS nothing is hidden.
+	var REVEAL = '.ms-head, .ms-feature, .ms-ba, .ms-services > li, .ms-flip, .ms-t, .ms-brands > li, .ms-map, .ms-panel, .ms-faq__item, .ms-cta, .ms-footer__cols > *, .ms-footer__about, .ms-order';
+	var observer = window.IntersectionObserver && new IntersectionObserver( function ( entries ) {
+		var order = 0;
+		entries.forEach( function ( entry ) {
+			if ( ! entry.isIntersecting ) { return; }
+			var el = entry.target;
+			observer.unobserve( el );
+			el.style.animationDelay = Math.min( order++, 6 ) * 80 + 'ms';
+			el.classList.add( 'ms-rv-in' );
+			el.addEventListener( 'animationend', function done( e ) {
+				if ( e.target !== el ) { return; }
+				el.removeEventListener( 'animationend', done );
+				el.classList.remove( 'ms-rv', 'ms-rv-in' );
+				el.style.animationDelay = '';
+			} );
+		} );
+	}, { rootMargin: '0px 0px -8% 0px' } );
+	var reveal = function ( root ) {
+		if ( ! observer || calm() || document.body.classList.contains( 'elementor-editor-active' ) ) { return; }
+		all( root, REVEAL ).forEach( function ( el ) {
+			if ( el.getBoundingClientRect().top < window.innerHeight ) { return; }
+			el.classList.add( 'ms-rv' );
+			observer.observe( el );
+		} );
+	};
+
 	var boot = function ( root ) {
 		Object.keys( init ).forEach( function ( sel ) {
 			all( root, sel ).forEach( function ( el ) {
@@ -167,6 +340,7 @@
 	};
 
 	boot( document );
+	reveal( document );
 
 	// Elementor editor re-renders widgets; initialise them again.
 	var hook = function () {
