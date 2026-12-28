@@ -83,7 +83,7 @@
 				if ( ! handle ) { return; } // No "after" picture: nothing to compare.
 				var buttons = all( card, '.ms-ba__btn' ), label = card.querySelector( '.ms-ba__label' );
 				var bar = card.querySelector( '.ms-ba__bar' );
-				var cut = 0, rest = 0, startX = null, moved = false, touched = false;
+				var cut = 0, after = false, target = 0, frame = 0, last = 0, rest = 0, startX = null, moved = false, touched = false;
 				// Hover guard: a short wait on entry, and a pause after the visitor chooses a side.
 				var ready = false, entry = 0, locked = null;
 				var set = function ( value ) {
@@ -91,15 +91,48 @@
 					card.style.setProperty( '--cut', cut + '%' );
 					card.classList.toggle( 'is-edge', cut <= 0 || cut >= 100 );
 					handle.setAttribute( 'aria-valuenow', Math.round( cut ) );
-					var after = cut > 50, text = after ? card.dataset.after : card.dataset.before;
+					// A small dead zone keeps the label from flickering around the middle.
+					after = cut > 55 || ( after && cut >= 45 );
+					var text = after ? card.dataset.after : card.dataset.before;
 					if ( label.textContent !== text ) { label.textContent = text; }
 					buttons.forEach( function ( b ) { b.disabled = ( 'after' === b.dataset.show ) ? cut >= 100 : cut <= 0; } );
 				};
-				var follow = function ( on ) { card.classList.toggle( 'is-hovering', on ); };
+				// While the mouse leads, every frame eases the line towards it. CSS transitions are off,
+				// because restarting one on each mouse move makes the line stutter.
+				var stop = function () {
+					cancelAnimationFrame( frame );
+					frame = 0;
+					card.classList.remove( 'is-live' );
+				};
+				var tick = function ( now ) {
+					var k = 1 - Math.exp( -Math.min( 50, now - last ) / 70 );
+					last = now;
+					if ( Math.abs( target - cut ) < .15 ) {
+						set( target );
+						frame = 0;
+						return;
+					}
+					set( cut + ( target - cut ) * k );
+					frame = requestAnimationFrame( tick );
+				};
+				var glide = function ( to ) {
+					target = Math.max( 0, Math.min( 100, to ) );
+					if ( ! card.classList.contains( 'is-live' ) ) {
+						// Start from where the line is on screen, even in the middle of a transition.
+						var line = handle.getBoundingClientRect();
+						cut = Math.max( 0, Math.min( 100, at( line.left + line.width / 2 ) ) );
+						card.classList.add( 'is-live' );
+						set( cut );
+					}
+					if ( ! frame ) {
+						last = performance.now();
+						frame = requestAnimationFrame( tick );
+					}
+				};
 				var choose = function ( value, e ) {
 					touched = true;
 					rest = value;
-					follow( false );
+					stop();
 					locked = e && 'mouse' === e.pointerType || e && e.detail ? { x: e.clientX, y: e.clientY, until: Date.now() + 1500 } : null;
 					set( value );
 				};
@@ -121,15 +154,13 @@
 					clearTimeout( entry );
 					ready = false;
 					locked = null;
-					if ( card.classList.contains( 'is-hovering' ) ) {
-						follow( false );
-						set( rest );
-					}
+					if ( card.classList.contains( 'is-live' ) ) { glide( rest ); }
 				} );
 				// A finger drags the line itself, so swiping the row of cards still works.
 				card.addEventListener( 'pointerdown', function ( e ) {
 					if ( 'mouse' === e.pointerType || ! e.target.closest( '.ms-ba__handle' ) ) { return; }
 					e.preventDefault();
+					stop();
 					touched = true;
 					startX = e.clientX;
 					moved = false;
@@ -144,8 +175,7 @@
 							locked = null;
 						}
 						touched = true;
-						follow( true );
-						set( at( e.clientX ) );
+						glide( at( e.clientX ) );
 						return;
 					}
 					if ( null === startX || ( ! moved && Math.abs( e.clientX - startX ) < 4 ) ) { return; }

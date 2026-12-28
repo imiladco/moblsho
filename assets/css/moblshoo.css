@@ -122,7 +122,7 @@ html{scroll-behavior:smooth}
 .ms-ba__card.is-edge:not(.is-dragging) .ms-ba__handle::before{opacity:0}
 .ms-ba__handle::before{transition:opacity .3s .4s}
 .ms-ba__card.is-dragging .ms-ba__handle,.ms-ba__card.is-dragging>.ms-ba__after{transition:none!important}
-.ms-ba__label{transition:color .3s}
+.ms-ba__label{transition:color .3s;min-width:66px;text-align:center}
 .ms-ba__bar{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;align-items:center;height:56px;padding:0 22px;gap:22px;background:var(--ms-card,#fff);white-space:nowrap}
 .ms-ba__label{font-weight:700;padding-left:22px;border-left:1px solid #e7e4e7;min-width:52px}
 .ms-ba__arrows{display:flex;direction:ltr;gap:14px}
@@ -430,7 +430,7 @@ html{scroll-behavior:smooth}
 .ms-ba::-webkit-scrollbar{display:none}
 .ms-ba__card{flex-basis:80%}
 .ms-ba__bar{bottom:16px;height:48px;padding:0 14px;gap:14px}
-.ms-ba__label{padding-left:14px;font-size:13px}
+.ms-ba__label{padding-left:14px;font-size:13px;min-width:56px}
 .ms .ms-ba__btn{width:36px;height:44px}
 .ms-ba__arrows{gap:4px}
 
@@ -595,7 +595,7 @@ html{scroll-behavior:auto}
 .ms *,.ms *::before,.ms *::after{animation:none!important;transition:none!important}
 }
 .ms-t__stage{display:flow-root}
-/* Following the mouse: quick but not jumpy. */
-.ms .ms-ba__card.is-hovering>.ms-ba__after{transition:transform .5s,clip-path .18s ease-out}
-.ms-ba__card.is-hovering .ms-ba__handle{transition:left .18s ease-out}
-.ms-ba__card.is-hovering .ms-ba__handle::before{transition:none}
+/* While the script moves the line frame by frame. */
+.ms .ms-ba__card.is-live>.ms-ba__after,.ms-ba__card.is-live .ms-ba__handle,.ms-ba__card.is-live .ms-ba__handle::before{transition:none}
+/* No zoom on comparisons: it would pull the picture edge away from the line. */
+.ms .ms-ba__card:has(.ms-ba__handle):hover>img{transform:none}
