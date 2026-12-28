@@ -49,6 +49,19 @@ class Moblshoo_Header extends Moblshoo_Widget {
 		if ( $light && ( $s['logo']['url'] ?? '' ) === self::img_url( 'logo' ) ) {
 			$s['logo'] = self::media_value( 'logo-color' );
 		}
+		// Section anchors live on the home page, so point them there from other pages.
+		if ( $light ) {
+			$to_home = function ( $link ) {
+				if ( '#' === substr( $link['url'] ?? '', 0, 1 ) ) {
+					$link['url'] = home_url( '/' ) . $link['url'];
+				}
+				return $link;
+			};
+			foreach ( $s['menu'] as $i => $item ) {
+				$s['menu'][ $i ]['link'] = $to_home( $item['link'] ?? array() );
+			}
+			$s['order_link'] = $to_home( $s['order_link'] );
+		}
 		?>
 		<header class="ms ms-header<?php echo $light ? ' ms-header--light' : ''; ?>">
 			<div class="ms-top">

@@ -48,20 +48,25 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 		$this->type_controls( array( 'ms-footer__cols' => 'ستون‌ها', 'ms-footer__bottom' => 'نوار پایین' ) );
 	}
 
-	private function links( $text ) {
+	private function links( $text, $base = '' ) {
 		foreach ( array_filter( array_map( 'trim', explode( "\n", (string) $text ) ) ) as $line ) {
 			$p = array_map( 'trim', explode( '|', $line, 2 ) );
-			echo '<li><a href="' . esc_url( $p[1] ?? '#' ) . '">' . esc_html( $p[0] ) . '</a></li>';
+			$url = $p[1] ?? '#';
+			if ( $base && strlen( $url ) > 1 && '#' === $url[0] ) {
+				$url = $base . $url; // Home page section, linked from another page.
+			}
+			echo '<li><a href="' . esc_url( $url ) . '">' . esc_html( $p[0] ) . '</a></li>';
 		}
 	}
 
 	protected function render() {
-		$s = $this->get_settings_for_display();
+		$s    = $this->get_settings_for_display();
+		$base = 'dark' === ( $s['variant'] ?? '' ) ? home_url( '/' ) : '';
 		?>
 		<footer class="ms ms-footer<?php echo 'dark' === ( $s['variant'] ?? '' ) ? ' ms-footer--dark' : ''; ?>">
 			<div class="ms-wrap ms-footer__cols">
 				<?php foreach ( array( 'col1', 'col2' ) as $col ) : ?>
-					<div><h4><?php echo esc_html( $s[ $col . '_title' ] ); ?></h4><ul><?php $this->links( $s[ $col ] ); ?></ul></div>
+					<div><h4><?php echo esc_html( $s[ $col . '_title' ] ); ?></h4><ul><?php $this->links( $s[ $col ], $base ); ?></ul></div>
 				<?php endforeach; ?>
 				<div class="ms-footer__contact">
 					<h4><?php echo esc_html( $s['contact_title'] ); ?></h4>
