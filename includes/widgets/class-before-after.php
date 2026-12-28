@@ -1,0 +1,53 @@
+<?php
+use Elementor\Repeater;
+
+defined( 'ABSPATH' ) || exit;
+
+class Moblshoo_Before_After extends Moblshoo_Widget {
+	public function get_name() { return 'ms-before-after'; }
+	public function get_title() { return 'تصاویر قبل و بعد'; }
+	public function get_icon() { return 'eicon-image-before-after'; }
+
+	protected function register_controls() {
+		$this->section( 'content', 'نمونه‌ها' );
+		$r = new Repeater();
+		$this->rep_text( $r, 'name', 'نام نمونه' );
+		$this->rep_media( $r, 'before', 'تصویر قبل' );
+		$this->rep_media( $r, 'after', 'تصویر بعد' );
+		$items = array();
+		foreach ( array( 'صندلی' => array( 'chair-before', '' ), 'موکت' => array( 'carpet-before', 'carpet-after' ), 'مبل' => array( 'sofa-before', '' ) ) as $name => $pair ) {
+			$items[] = array( 'name' => $name, 'before' => self::media_value( $pair[0] ), 'after' => self::media_value( $pair[1] ) );
+		}
+		$this->repeater_field( 'items', 'نمونه‌ها', $r, $items, '{{{ name }}}' );
+		$this->field( 'label_before', 'برچسب قبل', 'قبل' );
+		$this->field( 'label_after', 'برچسب بعد', 'بعد' );
+		$this->end_controls_section();
+		$this->color_controls( array( 'card' => 'پس‌زمینه کنترل', 'title' => 'متن کنترل' ) );
+		$this->type_controls( array( 'ms-ba__label' => 'برچسب' ) );
+	}
+
+	protected function render() {
+		$s = $this->get_settings_for_display();
+		echo '<div class="ms ms-ba">';
+		foreach ( $s['items'] as $item ) {
+			$has_after = ! empty( $item['after']['url'] );
+			$name      = $item['name'] ?? '';
+			echo '<figure class="ms-ba__card" data-before="' . esc_attr( $s['label_before'] ) . '" data-after="' . esc_attr( $s['label_after'] ) . '">';
+			$this->image( $item['before'] ?? array(), $name . ' - ' . $s['label_before'] );
+			if ( $has_after ) {
+				$this->image( $item['after'], $name . ' - ' . $s['label_after'], 'ms-ba__after' );
+			}
+				?>
+				<figcaption class="ms-ba__bar">
+					<span class="ms-ba__label" aria-live="polite"><?php echo esc_html( $s['label_before'] ); ?></span>
+					<span class="ms-ba__arrows">
+						<button type="button" class="ms-ba__btn" data-show="before" aria-label="<?php echo esc_attr( $s['label_before'] ); ?>" disabled><span class="ms-ico ms-flipx"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
+						<button type="button" class="ms-ba__btn" data-show="after" aria-label="<?php echo esc_attr( $s['label_after'] ); ?>"<?php echo $has_after ? '' : ' disabled'; ?>><span class="ms-ico"><?php echo $this->svg( 'chev-l-sm' ); ?></span></button>
+					</span>
+				</figcaption>
+				<?php
+			echo '</figure>';
+		}
+		echo '</div>';
+	}
+}
