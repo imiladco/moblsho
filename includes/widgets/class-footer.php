@@ -70,8 +70,9 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 				<?php endforeach; ?>
 				<div class="ms-footer__contact">
 					<h4><?php echo esc_html( $s['contact_title'] ); ?></h4>
-					<small><?php echo esc_html( $s['phone_label'] ); ?></small><p><?php echo esc_html( $s['phone'] ); ?></p>
-					<small><?php echo esc_html( $s['email_label'] ); ?></small><p><a href="mailto:<?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?></a></p>
+					<?php $tel = preg_replace( '/[^0-9+]/', '', str_replace( array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ), range( 0, 9 ), (string) $s['phone'] ) ); ?>
+					<div class="ms-footer__pair"><small><?php echo esc_html( $s['phone_label'] ); ?></small><p><a href="tel:<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( $s['phone'] ); ?></a></p></div>
+					<div class="ms-footer__pair"><small><?php echo esc_html( $s['email_label'] ); ?></small><p><a href="mailto:<?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?></a></p></div>
 				</div>
 				<div class="ms-footer__trust">
 					<h4><?php echo esc_html( $s['trust_title'] ); ?></h4>
