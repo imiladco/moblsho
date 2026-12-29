@@ -1060,3 +1060,9 @@ footer.e-flexbox-base>:nth-child(3) .ms-list__items a,.ms .ms-footer__legal li a
 footer.e-flexbox-base>:nth-child(3)>:last-child>:first-child,.ms .ms-footer__legal p{justify-content:center;text-align:center;opacity:.6}
 footer.e-flexbox-base>:nth-child(3)>:last-child>:first-child p,.ms .ms-footer__legal p{font-size:11.5px!important;line-height:2!important}
 }
+@media(max-width:767px){
+footer.e-flexbox-base>:nth-child(2)>.e-con>:nth-child(3)>.e-con::before{content:""!important;display:block!important;position:static!important;inset:auto!important;width:44px!important;height:44px!important;border:0!important;border-radius:12px!important;background:#eef1fc!important;opacity:1!important;transform:none!important}
+.ms .ms-footer__trust>:last-child>*{display:flex!important;align-items:center;justify-content:center;height:128px;border:1px solid #ececf2;border-radius:14px}
+.ms .ms-footer__legal p{display:block!important}
+.ms .ms-footer__legal p .ms-ico{display:inline-block;vertical-align:middle;margin-inline-end:6px}
+}
