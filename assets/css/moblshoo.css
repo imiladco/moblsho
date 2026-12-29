@@ -1136,3 +1136,34 @@ footer.e-flexbox-base>:nth-child(2)>.e-con>:nth-child(3)>.e-con::before{content:
 .ms-features--contact .ms-feature{gap:12px!important;padding:14px!important;border:1px solid #ececf2!important}
 .ms-features--contact .ms-feature__title{margin-inline-start:auto!important;font-size:15px!important}
 }
+/* ---------- Home page on phones ---------- */
+@media(max-width:767px){
+/* reasons: one per row, icon beside the words */
+.page-id-3207 .ms-features{display:flex!important;flex-direction:column;gap:8px!important}
+.page-id-3207 .ms-features .ms-feature{display:grid!important;grid-template-columns:48px minmax(0,1fr);column-gap:14px;row-gap:0;align-content:center;align-items:center;min-height:0!important;padding:14px!important}
+.page-id-3207 .ms-features .ms-feature__icon{grid-column:1;grid-row:1/3;width:48px;height:48px!important;margin:0!important;display:flex;align-items:center;justify-content:center;background:#f4f6fd}
+.page-id-3207 .ms-features .ms-feature__icon :is(svg,img){width:30px;height:30px}
+.page-id-3207 .ms-features .ms-feature__kicker{grid-column:2;font-size:11.5px}
+.page-id-3207 .ms-features .ms-feature__title{grid-column:2;margin:0!important;font-size:13.5px!important;line-height:1.8!important}
+
+/* services: one per row, drawing beside the text */
+.ms-services{display:flex!important;flex-direction:column;gap:8px!important}
+.ms .ms-service{display:grid!important;grid-template-columns:92px minmax(0,1fr);column-gap:14px;align-content:center;align-items:center;padding:16px 14px!important;background:#fff}
+.ms-service__art{grid-column:1;grid-row:1/3;height:64px!important;margin:0!important;justify-content:center}
+.ms-service__art svg,.ms-service__art img{width:88px!important;height:64px!important;object-fit:contain}
+.ms-service__title{grid-column:2;font-size:14px!important}
+.ms-service__text{grid-column:2;font-size:12px!important}
+
+/* the two machines side by side, swiped like the gallery */
+.ms-compare{display:flex!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}
+.ms-compare::-webkit-scrollbar{display:none}
+.ms-compare .ms-flip{flex:0 0 84%;scroll-snap-align:start;min-width:0}
+.ms-compare .ms-flip:hover{translate:none}
+.ms-compare .ms-flip__inner{min-height:380px}
+.ms-compare .ms-flip__front img{height:200px;margin:12px 0 16px}
+
+/* coverage: the two actions share one row */
+.ms-panel{display:grid!important;grid-template-columns:1fr 1fr;column-gap:8px}
+.ms-panel>*{grid-column:1/-1}
+.ms-panel>.ms-btn{grid-column:auto;width:100%;justify-content:center;padding-inline:6px!important;font-size:13px}
+}
