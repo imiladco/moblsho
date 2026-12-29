@@ -201,7 +201,7 @@ html{scroll-behavior:smooth}
 .ms-t__name{font-size:16px}
 .ms-t__who small{font-size:14px;color:var(--ms-muted,#79697b)}
 .ms-t__quote{margin-top:28px!important;padding:0!important;border:0!important;font-size:16px;line-height:1.5;font-style:normal;color:var(--ms-muted,#79697b)}
-.ms-t__score .ms-ico path{stroke:var(--ms-star,#ffa000)}
+.ms-t__score .ms-ico path{fill:var(--ms-star,#ffa000);stroke:none}
 .ms-t__score{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:800;font-size:18px}
 .ms .ms-t__logo{position:absolute;width:124px;height:72px;display:flex;align-items:center;justify-content:center;border:1px solid #e7e4e7;background:#fff;overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
 .ms-t__logo img{width:var(--ms-logo,96px);height:var(--ms-logo,96px);object-fit:contain}
