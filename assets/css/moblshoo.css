@@ -1229,3 +1229,14 @@ footer.e-flexbox-base>:nth-child(2)>.e-con>:nth-child(3)>.e-con::before{content:
 /* brands in a tidy grid */
 .ms-brands{grid-template-columns:repeat(4,1fr)!important}
 }
+/* the same banner on the inner pages (native elements) */
+@media(max-width:767px){
+.ms-cta-wedge{padding-bottom:16px!important}
+.ms-cta-wedge>:last-child>:not(.ms-fx-card){display:none!important}
+.ms-cta-wedge>:last-child{margin-top:8px}
+.ms-cta-wedge .ms-fx-card{position:static!important;inset:auto!important;width:100%!important;height:64px!important;min-height:0!important;flex-direction:row!important;gap:12px!important;padding:0 12px!important}
+.ms-cta-wedge .ms-fx-card>*{width:auto!important;flex:0 0 auto}
+.ms-cta-wedge .ms-fx-card .ms-fx-ring,.ms-cta-wedge .ms-fx-card .ms-fx-ring svg{width:30px!important;height:30px!important}
+.ms-cta-wedge .ms-fx-card p:last-child{font-size:20px!important}
+.ms-cta-wedge .ms-fx-card p:first-child{font-size:12px!important}
+}
