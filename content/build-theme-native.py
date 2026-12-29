@@ -45,7 +45,7 @@ bar = section([wrap([
     fx(nav, "ms-fx-nav"),
     box([button("تماس با ما", "phone", TEL, color_hover=BLUE, hide_mobile="hidden-mobile"),
          box([], {"width": 1, "height": 16, "background": "#e7e4e7"}, mobile={"display": "none"}),
-         button("سفارش آنلاین", "store", "/#order", color_hover=BLUE, background_mobile="#f4f6fb", padding_mobile=pad(8, 12, 8, 12))],
+         button("سفارش آنلاین", "store", "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/", color_hover=BLUE, background_mobile="#f4f6fb", padding_mobile=pad(8, 12, 8, 12))],
         {"align_items": "center", "gap": 22}, tablet={"margin": [0, "auto", 0, 0]}, mobile={"gap": 0}, title="دکمه‌ها"),
 ], {"min_height": 148, "gap": 16}, tablet={"min_height": 88}, mobile={"min_height": 72, "gap": 10})], {"background": WHITE}, title="لوگو و منو")
 
@@ -129,7 +129,7 @@ def pair(label, value, href=None):
 
 
 cols = section([wrap([
-    column("دسترسی سریع :", [("خدمات ما", "/#services"), ("تعرفه ها", "/#order"), ("حوزه های کاری", "/#coverage"), ("سفارش آنلاین", "/#order")], "18%"),
+    column("دسترسی سریع :", [("خدمات ما", "/#services"), ("تعرفه ها", "/#order"), ("حوزه های کاری", "/#coverage"), ("سفارش آنلاین", "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/")], "18%"),
     column("خدمات مشتریان :", [("سوالات متداول", "/#faq"), ("بازگشت کالا", "#"), ("شرایط استفاده", "#"), ("حریم خصوصی", "#")], "18%"),
     box([title("مبل شو در کنار شما :"), pair("شماره تماس :", PHONE, TEL),
          pair("ایمیل :", "Moblsho.official@gmail.com", "mailto:Moblsho.official@gmail.com")],

@@ -19,7 +19,7 @@ C = __import__(sys.argv[2]).PAGE  # the texts, pictures and icons of one service
 
 from blocks import *  # noqa: E402,F401,F403
 
-ORDER_URL = "/#order"
+ORDER_URL = "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/"
 PHONE_URL = "tel:0218564712"
 
 # ---- intro: breadcrumb, title, order link, four tiles, four facts
