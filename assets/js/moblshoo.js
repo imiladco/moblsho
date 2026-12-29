@@ -503,3 +503,24 @@
 		window.jQuery( window ).on( 'elementor/frontend/init', hook );
 	}
 }() );
+
+/* Phones: the long texts under a price table open one at a time. */
+( function () {
+	'use strict';
+	var run = function () {
+		if ( ! window.matchMedia( '(max-width:767px)' ).matches || document.body.classList.contains( 'elementor-editor-active' ) ) { return; }
+		Array.prototype.forEach.call( document.querySelectorAll( '.ms-fx-glow + .e-con > .e-con' ), function ( item, i ) {
+			var head = item.querySelector( 'h3' );
+			if ( ! head || item.classList.contains( 'ms-acc' ) ) { return; }
+			var set = function ( open ) { item.classList.toggle( 'is-open', open ); head.setAttribute( 'aria-expanded', open ? 'true' : 'false' ); };
+			var toggle = function () { set( ! item.classList.contains( 'is-open' ) ); };
+			item.classList.add( 'ms-acc' );
+			head.setAttribute( 'role', 'button' );
+			head.tabIndex = 0;
+			head.addEventListener( 'click', toggle );
+			head.addEventListener( 'keydown', function ( e ) { if ( 'Enter' === e.key || ' ' === e.key ) { e.preventDefault(); toggle(); } } );
+			set( 0 === i );
+		} );
+	};
+	if ( 'loading' === document.readyState ) { document.addEventListener( 'DOMContentLoaded', run ); } else { run(); }
+}() );
