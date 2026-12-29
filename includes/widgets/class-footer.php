@@ -16,9 +16,9 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 
 		$this->section( 'links', 'ستون‌ها' );
 		$this->field( 'col1_title', 'عنوان ستون ۱', 'دسترسی سریع :' );
-		$this->field( 'col1', 'پیوندها (هر خط: متن | نشانی)', "خدمات ما | #services\nتعرفه ها | #order\nحوزه های کاری | #coverage\nسفارش آنلاین | #order", Controls_Manager::TEXTAREA );
+		$this->field( 'col1', 'پیوندها (هر خط: متن | نشانی)', "خدمات ما | #services\nتعرفه ها | /price-calculation/\nحوزه های کاری | #coverage\nسفارش آنلاین | #order", Controls_Manager::TEXTAREA );
 		$this->field( 'col2_title', 'عنوان ستون ۲', 'خدمات مشتریان :' );
-		$this->field( 'col2', 'پیوندها', "سوالات متداول | #faq\nبازگشت کالا | #\nشرایط استفاده | #\nحریم خصوصی | #", Controls_Manager::TEXTAREA );
+		$this->field( 'col2', 'پیوندها', "سوالات متداول | /contact-us-2/\nبازگشت کالا | #\nشرایط استفاده | #\nحریم خصوصی | #", Controls_Manager::TEXTAREA );
 		$this->field( 'contact_title', 'عنوان تماس', 'مبل شو در کنار شما :' );
 		$this->field( 'phone_label', 'برچسب تلفن', 'شماره تماس :' );
 		$this->field( 'phone', 'تلفن', '۰۲۱-۸۵۶-۴۷۱۲' );
@@ -39,7 +39,7 @@ class Moblshoo_Footer extends Moblshoo_Widget {
 		$this->icon_field( $r, 'icon', 'آیکون', 'instagram' );
 		$this->rep_text( $r, 'label', 'نام' );
 		$this->rep_link( $r );
-		$this->repeater_field( 'socials', 'شبکه‌ها', $r, array( array( 'icon' => 'instagram', 'label' => 'اینستاگرام' ), array( 'icon' => 'facebook', 'label' => 'فیسبوک' ), array( 'icon' => 'whatsapp', 'label' => 'واتساپ' ) ), '{{{ label }}}' );
+		$this->repeater_field( 'socials', 'شبکه‌ها', $r, array( array( 'icon' => 'instagram', 'label' => 'اینستاگرام', 'link' => array( 'url' => 'https://www.instagram.com/moblshoo_com/' ) ), array( 'icon' => 'facebook', 'label' => 'فیسبوک' ), array( 'icon' => 'whatsapp', 'label' => 'واتساپ', 'link' => array( 'url' => 'https://wa.me/989365845742' ) ) ), '{{{ label }}}' );
 		$this->field( 'copy', 'حق نشر', 'تمامی حقوق مادی و معنوی برای سایت مبل شو محفوظ می باشد. طراحی و اجرا ۲۰۲۷ ihamidco' );
 		$this->field( 'bottom_links', 'پیوندهای پایین', "وبلاگ | /blog/\nتماس با ما | /contact-us/\nدرباره ما | /about-us/", Controls_Manager::TEXTAREA );
 		$this->end_controls_section();

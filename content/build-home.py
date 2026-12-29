@@ -16,7 +16,7 @@ def head(icon,title,**k): return widget('ms-heading',dict(icon=icon,title=title,
 page=[
  section([widget('ms-header'),widget('ms-hero')],bg='#072AC8',full=True),
  section([head('why-scale','چرا باید مبل شو را انتخاب کنید؟'),widget('ms-features')],top=125,bottom=90,gap=68),
- section([head('compare','تفاوت را با چشم\nخود ببینید',layout='split',text='از لکه‌ها و آلودگی‌ها تا پاکیزگی دوباره؛ نتیجه شست‌وشوی تخصصی مبل‌شو را مقایسه کنید',more='همه نمونه ها',more_link={'url':'#samples'}),widget('ms-before-after')],bg='#DCECF6',top=96,bottom=124,gap=73,anchor='samples'),
+ section([head('compare','تفاوت را با چشم\nخود ببینید',layout='split',text='از لکه‌ها و آلودگی‌ها تا پاکیزگی دوباره؛ نتیجه شست‌وشوی تخصصی مبل‌شو را مقایسه کنید',more='همه نمونه ها',more_link={'url':'/%D9%86%D9%85%D9%88%D9%86%D9%87-%DA%A9%D8%A7%D8%B1-%D9%87%D8%A7/'}),widget('ms-before-after')],bg='#DCECF6',top=96,bottom=124,gap=73,anchor='samples'),
  section([head('toolbox','تمامی خدمات مبل شو',text='از لکه‌ها و آلودگی‌ها تا پاکیزگی دوباره؛ نتیجه شست‌وشوی تخصصی مبل‌شو را مقایسه کنید',color_icon='#05AAE3'),widget('ms-services')],top=128,bottom=95,gap=48,anchor='services'),
  section([head('scale-light','مقایسه تجهیزات حرفه‌ای، متناسب با نیاز شما',text='انتخاب بهترین گزینه با مقایسه آنی ویژگی های دستگاه های شستشو',color_title='#FFFFFF',color_muted='#8F9FE8',color_icon='#05AAE3'),widget('ms-compare')],bg='#072AC8',top=88,bottom=124,gap=48),
  section([head('quote','از زبان مشتریان مبل‌شو',text='تجربه مشتریان و مجموعه‌هایی که خدمات تخصصی مبل‌شو را انتخاب کرده‌اند.',color_icon='#2DCA87'),widget('ms-testimonials')],top=93,bottom=77,gap=50,anchor='testimonials'),

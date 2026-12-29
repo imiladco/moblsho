@@ -129,8 +129,8 @@ def pair(label, value, href=None):
 
 
 cols = section([wrap([
-    column("دسترسی سریع :", [("خدمات ما", "/#services"), ("تعرفه ها", "/#order"), ("حوزه های کاری", "/#coverage"), ("سفارش آنلاین", "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/")], "18%"),
-    column("خدمات مشتریان :", [("سوالات متداول", "/#faq"), ("بازگشت کالا", "#"), ("شرایط استفاده", "#"), ("حریم خصوصی", "#")], "18%"),
+    column("دسترسی سریع :", [("خدمات ما", "/#services"), ("تعرفه ها", "/price-calculation/"), ("حوزه های کاری", "/#coverage"), ("سفارش آنلاین", "/%D8%B3%D9%81%D8%A7%D8%B1%D8%B4-%D8%A2%D9%86%D9%84%D8%A7%DB%8C%D9%86/")], "18%"),
+    column("خدمات مشتریان :", [("سوالات متداول", "/contact-us-2/"), ("بازگشت کالا", "#"), ("شرایط استفاده", "#"), ("حریم خصوصی", "#")], "18%"),
     box([title("مبل شو در کنار شما :"), pair("شماره تماس :", PHONE, TEL),
          pair("ایمیل :", "Moblsho.official@gmail.com", "mailto:Moblsho.official@gmail.com")],
         {"flex_direction": "column", "align_items": "flex-start", "gap": 18, "width": "30%"},

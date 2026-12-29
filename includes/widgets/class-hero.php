@@ -18,7 +18,7 @@ class Moblshoo_Hero extends Moblshoo_Widget {
 		$this->field( 'btn1', 'دکمه اول', 'سفارش آنلاین' );
 		$this->link_field( 'btn1_link', 'پیوند دکمه اول', '#order' );
 		$this->field( 'btn2', 'دکمه دوم', 'مشاهده نمونه کار ها' );
-		$this->link_field( 'btn2_link', 'پیوند دکمه دوم', '#samples' );
+		$this->link_field( 'btn2_link', 'پیوند دکمه دوم', '/%D9%86%D9%85%D9%88%D9%86%D9%87-%DA%A9%D8%A7%D8%B1-%D9%87%D8%A7/' );
 		$this->end_controls_section();
 
 		$this->section( 'calc', 'کارت قیمت' );

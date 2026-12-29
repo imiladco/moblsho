@@ -28,7 +28,7 @@ class Moblshoo_Header extends Moblshoo_Widget {
 		$this->rep_link( $r );
 		$r->add_control( 'active', array( 'label' => 'برجسته', 'type' => 'switcher' ) );
 		$items = array();
-		foreach ( array( 'خدمات ما' => '#services', 'تعرفه ها' => '#order', 'حوزه کاری' => '#coverage', 'نظرات مشتریان' => '#testimonials', 'وبلاگ' => '/blog/', 'تماس با ما' => '/contact-us/' ) as $text => $url ) {
+		foreach ( array( 'خدمات ما' => '#services', 'تعرفه ها' => '/price-calculation/', 'حوزه کاری' => '#coverage', 'نظرات مشتریان' => '#testimonials', 'وبلاگ' => '/blog/', 'تماس با ما' => '/contact-us/' ) as $text => $url ) {
 			$items[] = array( 'text' => $text, 'link' => array( 'url' => $url ), 'active' => 'خدمات ما' === $text ? 'yes' : '' );
 		}
 		$this->repeater_field( 'menu', 'موارد منو', $r, $items, '{{{ text }}}' );
