@@ -274,13 +274,22 @@
 			if ( overlay ) { overlay.remove(); overlay = null; }
 			document.body.classList.remove( 'ms-printing' );
 		}
+		// Invoice body, worded and grouped like the client's HTML form.
+		function invoiceRows() {
+			var box = '<div class="o-sum" style="padding:16px 0;gap:12px;background:none;border-top:1px solid var(--line)">';
+			var row = function ( label, value ) { return '<div><span>' + label + '</span><b>' + value + '</b></div>'; };
+			return box + row( 'مشتری', esc( S.name ) ) + row( 'شماره تماس', fa( S.phone ) ) + row( 'آدرس', esc( S.address ) ) +
+				row( 'زمان مراجعه', esc( day() + ' | ' + S.time ) ) + ( needDevice() ? row( 'دستگاه', DEVICES[ S.device ][ 0 ] ) : '' ) + '</div>' +
+				box + lines().map( function ( l ) { return row( '<span style="color:var(--ink)">' + l[ 0 ] + '</span>', money( l[ 1 ] ) ); } ).join( '' ) +
+				'<div class="o-tot"><span>جمع کل</span><b>' + money( S.done.total ) + '</b></div></div>';
+		}
 		function invoice() {
 			closeInvoice();
 			var today = new Intl.DateTimeFormat( 'fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' } ).format( new Date() );
 			overlay = document.createElement( 'div' );
 			overlay.className = 'ms ms-order ms-inv';
 			overlay.dir = 'rtl';
-			overlay.innerHTML = '<div class="o-ovc" role="dialog" aria-label="فاکتور"><h3 style="margin-bottom:4px">فاکتور سفارش</h3><p class="o-sub" style="margin:0 0 20px">شماره: ' + fa( S.done.code ) + ' · تاریخ: ' + today + '</p>' + summary() +
+			overlay.innerHTML = '<div class="o-ovc" role="dialog" aria-label="فاکتور"><h3 style="margin-bottom:4px">فاکتور سفارش</h3><p class="o-sub" style="margin:0 0 20px">شماره: ' + fa( S.done.code ) + ' · تاریخ: ' + today + '</p>' + invoiceRows() +
 				'<div class="o-nav" style="margin-top:20px">' + button( 'print', '', 'o-go', 'چاپ / ذخیره PDF' ) + button( 'close', '', '', 'بستن' ) + '</div></div>';
 			overlay.addEventListener( 'click', function ( e ) {
 				var el = e.target.closest( '[data-a]' );

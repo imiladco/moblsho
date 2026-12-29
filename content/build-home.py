@@ -23,7 +23,7 @@ page=[
  section([head('handshake','مورد اعتماد سازمان ها و برند ها',color_icon='#2DCA87'),widget('ms-brands')],bg='#EEFBF5',top=70,bottom=130,gap=60),
  section([head('map','آماده برای ارائه خدمات',text='منطقه خود را روی نقشه انتخاب کنید و از پوشش خدمات تخصصی شست‌وشوی مبل‌شو در محل خود مطلع شوید.'),widget('ms-coverage')],top=95,bottom=95,gap=40,anchor='coverage'),
  section([head('faq','پاسخ به سوالات متداول شما',text='هر آنچه پیش از ثبت سفارش و دریافت خدمات شست‌وشو باید بدانید.'),widget('ms-faq')],bg='#F4F6FB',top=90,bottom=88,gap=48,anchor='faq'),
- section([head('cart-blue','سفارش آنلاین',light='، در چند قدم ساده',text='خدمات را انتخاب کنید و سفارش خود را آنلاین ثبت کنید.'),widget('ms-order')],top=90,bottom=40,gap=40,anchor='order'),
+ section([head('cart-blue','سفارش آنلاین',light='، در چند قدم ساده',text='انتخاب بهترین گزینه با مقایسه آنی ویژگی های دستگاه های شستشو'),widget('ms-order')],top=90,bottom=40,gap=40,anchor='order'),
  section([widget('ms-cta')],top=60,bottom=0),
  section([widget('ms-footer')],full=True),
 ]
