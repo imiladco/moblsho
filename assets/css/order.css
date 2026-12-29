@@ -164,3 +164,15 @@ body.ms-printing>*:not(.ms-inv){display:none!important}
 .ms-order--boxed .o-st .o-num{font-size:34px;height:42px}
 .ms-order--boxed .o-st .o-lb{margin-top:4px}
 @media(max-width:767px){.ms-order--boxed .o-st .o-num{font-size:26px;height:32px}}
+
+/* The framed form, spaced as in the design (desktop). */
+@media(min-width:1025px){
+.ms-order--boxed .o-steps{margin-bottom:40px}
+.ms-order--boxed .o-st .o-lb{margin-bottom:20px}
+.ms-order--boxed h3{margin-bottom:42px}
+.ms-order--boxed .o-nav{margin-top:46px}
+.ms-order.ms-order--boxed .o-panel{padding-bottom:46px}
+.page-id-3207 .ms-order.ms-order--boxed{margin-block:45px 42px}
+.page-id-3207 .e-con-inner:has(.ms-order--boxed){padding-top:95px}
+.page-id-3207 .ms-order--boxed .o-panel{background:#f5f6fb}
+}
